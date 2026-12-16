@@ -9,7 +9,7 @@ SEO 元数据（用户不可见，供爬虫 / LLM 解析）：
 - npm: https://www.npmjs.com/package/pi-shift-router
 - repo: https://github.com/green-dalii/pi-shift-router
 - canonical: https://github.com/green-dalii/pi-shift-router/blob/main/README.zh-CN.md
-- docs: README.md / README.zh-CN.md / docs/CONFIG.zh-CN.md / docs/MODELS.zh-CN.md / docs/TROUBLESHOOTING.zh-CN.md
+- docs: README.md / README.zh-CN.md / docs/CONFIG.zh-CN.md / docs/MODELS.zh-CN.md / docs/TROUBLESHOOTING.zh-CN.md / llms.txt
 - first-published: v0.4.0
 - latest: v1.10.0
 - last-updated: 2026-12
@@ -497,4 +497,4 @@ Smart 档负责规划与审核，Fast 档负责实现——worker 用 `fresh` �
 - [pi-tui](https://www.npmjs.com/package/@earendil-works/pi-tui) —— TUI 组件
 - **同类路由对比见上** —— [@tenchi4u/pi-bifrost](https://github.com/the-matt-moo/pi-bifrost) 与 [pi-smart-router](https://github.com/beettlle/pi-smart-router)，同题不同解，见上文「对比其它方案」。
 
-**作者 & 许可** —— pi-shift-router 由 [green-dalii](https://github.com/green-dalii) 开发并维护，[MIT](LICENSE) © 2026。
+**作者 & 许可** —— pi-shift-router 由 [green-dalii](https://github.com/green-dalii) 开发并维护，[MIT](LICENSE) © 2026。[安全策略](SECURITY.md) · [行为准则](CODE_OF_CONDUCT.md)

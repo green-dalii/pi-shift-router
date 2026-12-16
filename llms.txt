@@ -34,7 +34,7 @@ Install: `pi install npm:pi-shift-router`
 - **Does it need a server?** No. It runs inside the pi session.
 - **What does it cost?** One small classification call per turn on the Fast tier, plus whatever the chosen tier costs. The status panel compares your spend against an all-Smart baseline.
 - **Can tiers mix providers?** Yes.
-- **Where does my data go?** The judge call sends your message to the judge model you configured, through the same provider credentials pi uses; no analytics or telemetry leaves your machine.
+- **Where does my data go?** The judge call sends your message to the judge model you configured, through the same provider credentials pi uses. The router adds no analytics or telemetry of its own.
 
 ## Notes for agents
 

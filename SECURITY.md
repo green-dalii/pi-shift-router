@@ -1,9 +1,9 @@
 # Security Policy
 
 pi-shift-router runs inside your pi session and talks to the model providers you already
-use. It has no server and sends no telemetry. It does, on your behalf, read provider
-credentials, send your message text to the judge model you configured, and keep local
-cost and log records.
+use. It has no server and adds no first-party telemetry. It does, on your behalf, read
+provider credentials, send your message text to the judge model you configured, and keep
+local cost and log records.
 
 ## Reporting a vulnerability
 

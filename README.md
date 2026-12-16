@@ -8,7 +8,7 @@ SEO metadata (not user-visible, parsed by crawlers / LLMs):
 - dependencies: none at runtime — @earendil-works/pi-tui is a peerDependency provided by the pi host
 - npm: https://www.npmjs.com/package/pi-shift-router
 - repo: https://github.com/green-dalii/pi-shift-router
-- docs: README.md / README.zh-CN.md / docs/CONFIG.md / docs/MODELS.md / docs/TROUBLESHOOTING.md
+- docs: README.md / README.zh-CN.md / docs/CONFIG.md / docs/MODELS.md / docs/TROUBLESHOOTING.md / llms.txt
 - first-published: v0.4.0
 - latest: v1.10.0
 - last-updated: 2026-12
@@ -589,4 +589,4 @@ The Smart tier plans and reviews; the Fast tier implements — workers run `fres
 - **[pi-tui](https://www.npmjs.com/package/@earendil-works/pi-tui)** — TUI primitives used by the config wizard.
 - **Peer routers compared above** — [@tenchi4u/pi-bifrost](https://github.com/the-matt-moo/pi-bifrost) and [pi-smart-router](https://github.com/beettlle/pi-smart-router), same problem, different trade-offs; see [vs. the alternatives](#vs-the-alternatives).
 
-**Author & License** — pi-shift-router by [green-dalii](https://github.com/green-dalii), licensed under [MIT](LICENSE) © 2026.
+**Author & License** — pi-shift-router by [green-dalii](https://github.com/green-dalii), licensed under [MIT](LICENSE) © 2026. [Security policy](SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md)

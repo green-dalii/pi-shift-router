@@ -9,7 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > (0.1.0 – 0.3.1) were developed under the `pi-slim-router` working name and never
 > published to npm. The plugin was first published to npm as `pi-shift-router` at v0.4.0.
 
-## [1.10.0] — Per-session profiles
+> **Publication notes.** v0.7.0 and v0.8.0 never reached npm; they are kept as
+> unpublished development snapshots. v0.4.1 was published without a git tag
+> (commit `43b8688`). Dates are npm publish dates; the never-published
+> 0.1.0–0.3.1 entries use the git commit that set their version, and the two
+> unpublished snapshots use the commit that recorded them. Compare links use
+> the previous available tag; entries with no usable preceding tag link to
+> their commit.
+
+## [Unreleased]
+
+### Changed
+
+- **Documentation truth pass.** Corrected release dates from the npm and git records, marked 0.7.0 and 0.8.0 as unpublished development snapshots, added compare/link references, and normalized changelog section names and ordering. No code changes.
+
+## [1.10.0] - 2026-11-25 — Per-session profiles
 
 ### Added
 
@@ -47,7 +61,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **One row per meaning in the menus.** No two rows of one menu open with the same icon —
   guarded by a test, not a convention.
 
-## [1.9.0] — Orchestration you can trust and tune
+## [1.9.0] - 2026-11-14 — Orchestration you can trust and tune
 
 ### Added
 
@@ -93,13 +107,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The audit treats a still-running worker as **deferred, not missing**, and does not demand a
   CTO summary while one is in flight.
 
-## [1.8.0] — Decision judges run on pi's classifier layer
+## [1.8.0] - 2026-10-24 — Decision judges run on pi's classifier layer
 
 ### Added
 
 - **Decision-model judges now run through pi's own classifier layer.** On pi ≥ 1.4.0 the judge
   chain resolves against pi's catalog — 53 decision models across TypeSafe (Jev), OpenAI
-  (`gpt-6-luna` Decisions, also via Azure), Cloudflare (Clef/​Clef-flash), Perplexity (Decider),
+  (`gpt-6-luna` Decisions, also via Azure), Cloudflare (Clef/Clef-flash), Perplexity (Decider),
   Microsoft, Liquid, Upstage, Baseten, Inception, Respan and more — and is judged with
   `registry.classify()`, so credentials, request attribution, retries and pricing are handled by
   pi. `/router config` → 🧭 Judge → 🧮 Decision model — no `models.json` entry needed.
@@ -110,6 +124,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Judge mode labels drop the vendor name: `🧮 Jev (Beta)` is now `🧮 Decision model (Beta)`, and a
   chosen-but-unusable decision judge reports "decision model unavailable — LLM judge active".
+
+### Deprecated
+
+- **Hand-configured `api: "typesafe-decisions"` endpoints.** They still work (older pi hosts,
+  custom endpoints), log a one-time notice, and will be removed once the native path has fully
+  displaced them.
 
 ### Fixed
 
@@ -123,13 +143,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`"… returned 429"` and `"… error (402): {…}"`), so rate-limit and billing-exhausted endpoints
   cool down exactly like the HTTP path does.
 
-### Deprecated
+## [1.7.2] - 2026-10-15 — Config wizard opens instantly
 
-- **Hand-configured `api: "typesafe-decisions"` endpoints.** They still work (older pi hosts,
-  custom endpoints), log a one-time notice, and will be removed once the native path has fully
-  displaced them.
+### Added
 
-## [1.7.2] — Config wizard opens instantly
+- **`🔄 Model catalog — refresh now`** in the wizard menu, for the case where you
+  just hand-edited `models.json` and want the catalog re-checked immediately.
+  It waits on purpose and shows a progress indicator — the wait became a
+  deliberate action instead of an invisible tax.
 
 ### Fixed
 
@@ -145,14 +166,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   background result that lands while you are still in the menu is already in
   effect when a tier editor opens.
 
-### Added
+## [1.7.1] - 2026-10-15 — Session-aware provider calls, zero runtime dependencies
 
-- **`🔄 Model catalog — refresh now`** in the wizard menu, for the case where you
-  just hand-edited `models.json` and want the catalog re-checked immediately.
-  It waits on purpose and shows a progress indicator — the wait became a
-  deliberate action instead of an invisible tax.
+### Changed
 
-## [1.7.1] — Session-aware provider calls, zero runtime dependencies
+- The packaging gates enforce the host contract rather than one package name:
+  host-provided packages may not appear in `dependencies`, every declared peer
+  must be one the host provides, and no dynamic import may reach a module that
+  imports a host bundle.
 
 ### Fixed
 
@@ -173,14 +194,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `peerDependency` (`*`) only, and the lazy import that made our own copy
   load-bearing is static, so the install pulls **no** runtime dependencies.
 
-### Changed
-
-- The packaging gates enforce the host contract rather than one package name:
-  host-provided packages may not appear in `dependencies`, every declared peer
-  must be one the host provides, and no dynamic import may reach a module that
-  imports a host bundle.
-
-## [1.7.0] — A judge that answers with a number
+## [1.7.0] - 2026-09-23 — A judge that answers with a number
 
 ### Added
 
@@ -268,7 +282,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   diagnostics continue to go to `~/.pi/agent/logs/shift-router.log`, never
   stdout).
 
-## [1.6.0] — Pi model-registry alignment
+## [1.6.0] - 2026-09-18 — Pi model-registry alignment
 
 ### Changed
 
@@ -286,13 +300,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   contexts. New `src/model-source.ts`; SPEC §5.4 rewritten, §7.6 / §8.5 /
   §9.1 updated.
 
-### Internal
-
-- The two remaining verbose `console.warn` calls in `config.ts` (Judge
+- **Internal:** The two remaining verbose `console.warn` calls in `config.ts` (Judge
   endpoint fallbacks) now go to the router log file — same TUI-frame
   class as v1.5.1.
 
-## [1.5.1] — Verbose logs to a file; wizard emoji fix
+## [1.5.1] - 2026-09-18 — Verbose logs to a file; wizard emoji fix
+
+### Changed
+
+- Docs: `docs/CONFIG.md` / `docs/TROUBLESHOOTING.md` (both languages)
+  document where verbose logs go and why they never print to the console;
+  the wizard's verbose row names the file. ROADMAP's "verbose logs to file"
+  TBD is closed.
 
 ### Fixed
 
@@ -311,14 +330,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the other menu emojis — replaced with `🔒` (same semantics: lock the
   cache), which has a stable two-column advance.
 
-### Changed
-
-- Docs: `docs/CONFIG.md` / `docs/TROUBLESHOOTING.md` (both languages)
-  document where verbose logs go and why they never print to the console;
-  the wizard's verbose row names the file. ROADMAP's "verbose logs to file"
-  TBD is closed.
-
-## [1.5.0] — Per-worker cost attribution
+## [1.5.0] - 2026-09-17 — Per-worker cost attribution
 
 ### Added
 
@@ -334,14 +346,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   match by position/exact label instead of substring (`includes(key)`
   mis-hit when one model id prefixes another, e.g. kimi/k2 vs kimi/k2-turbo).
 
-## [1.4.3] — Codex usage-limit failover + housekeeping
-
-### Fixed
-
-- **Failover now triggers on Codex usage-limit exhaustion**: `The usage limit
-  has been reached` / `usage_limit_reached` (plain wording, no HTTP status)
-  is recognized as a 429-class signature — the exhausted Codex model gets a
-  16m cooldown and the next same-tier model takes over (+3 test assertions).
+## [1.4.3] - 2026-09-08 — Codex usage-limit failover + housekeeping
 
 ### Changed
 
@@ -351,7 +356,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Flake hardening: the judge abort test's real-timer window widened
   100ms → 2000ms (cold-start headroom; no semantic change).
 
-## [1.4.2] — Judge-outage hold, retry-aware audit, TPS smoothing
+### Fixed
+
+- **Failover now triggers on Codex usage-limit exhaustion**: `The usage limit
+  has been reached` / `usage_limit_reached` (plain wording, no HTTP status)
+  is recognized as a 429-class signature — the exhausted Codex model gets a
+  16m cooldown and the next same-tier model takes over (+3 test assertions).
+
+## [1.4.2] - 2026-09-05 — Judge-outage hold, retry-aware audit, TPS smoothing
 
 ### Added
 
@@ -368,6 +380,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   even when no file existed — it is merely the default write target).
   Layering semantics unchanged: defaults ← user ← project deep-merge,
   project wins on conflict.
+
+### Changed
+
+- **TPS display is now the MEDIAN of the sliding window, not the last sample.**
+  A single artifact reading (late `message_start` / clock noise) used to spike
+  the indicator ~10× above the honest rate ("should be ~40 tok/s, sometimes
+  jumps to hundreds"). The median is spike-proof while still tracking genuine
+  rate changes within the 5-sample window. Applies to the plain tier badge
+  and to the orchestration label (worker median; the "avg" suffix is dropped
+  from the label since the median is no longer an average). `tokensPerSecond`
+  also discards `elapsed < 50ms` (`MIN_STREAM_ELAPSED_MS`) — "2000 tokens in
+  40ms" is start-time misalignment, not a real rate.
+- **agent_end throughput fallback guard is turn-scoped, not session-scoped**
+  (Bug A). The old guard `recentSpeeds.length > 0` read a window that persists
+  across turns, so after the first successful primary recording anywhere in the
+  session the fallback was permanently disabled — providers with broken
+  `message_start` timing (e.g. MiniMax) lost the TPS indicator for the rest
+  of the session. `recordTurnThroughputFallback` now takes an explicit
+  `primaryRecordedThisTurn` flag.
+
+- **Status bar syncs the ACTUAL session model** (Bug B). `RouterState` started
+  as a guess (tier `"fast"`, model null); pi's session default never emits
+  `model_select`, so the badge could show a model that was never running
+  (e.g. `[🦾 MiniMax-M3?]` while `glm-5.3-flash` actually ran). `session_start`
+  now syncs `ctx.model`, and `message_end` syncs the streaming message's
+  `provider` / `modelId` — both display-only, no `setModel` (session_start
+  stays observe-only per SPEC contract).
+
+- **Contract:** Status-bar orchestration label: dropped the "avg" suffix (median now).
+  Old-contract assertions moved in `tests/orchestrate.test.ts` and
+  `tests/status-bar.test.ts` (one each).
 
 ### Fixed
 
@@ -399,8 +442,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   LLM pass, and skips the pass entirely when the whole chain is cooled
   (deterministic checks already ran).
 
-### Fixed (continued)
-
 - **Explicit tier requests are now honored** ("使用Smart档" / "use the smart
   tier"). Root cause of the reported "explicit Smart request stayed on M3":
   the judge's torn verdict (conf < minConfidence) hit the hold window, strict
@@ -416,40 +457,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   its confidence-less tier mutation was the decoupling's origin). Explicit
   intent is now judged, never regex-matched.
 
+## [1.4.1] - 2026-08-30 — Failover on 402 Insufficient Balance; hero refresh
+
 ### Changed
 
-- **TPS display is now the MEDIAN of the sliding window, not the last sample.**
-  A single artifact reading (late `message_start` / clock noise) used to spike
-  the indicator ~10× above the honest rate ("should be ~40 tok/s, sometimes
-  jumps to hundreds"). The median is spike-proof while still tracking genuine
-  rate changes within the 5-sample window. Applies to the plain tier badge
-  and to the orchestration label (worker median; the "avg" suffix is dropped
-  from the label since the median is no longer an average). `tokensPerSecond`
-  also discards `elapsed < 50ms` (`MIN_STREAM_ELAPSED_MS`) — "2000 tokens in
-  40ms" is start-time misalignment, not a real rate.
-- **agent_end throughput fallback guard is turn-scoped, not session-scoped**
-  (Bug A). The old guard `recentSpeeds.length > 0` read a window that persists
-  across turns, so after the first successful primary recording anywhere in the
-  session the fallback was permanently disabled — providers with broken
-  `message_start` timing (e.g. MiniMax) lost the TPS indicator for the rest
-  of the session. `recordTurnThroughputFallback` now takes an explicit
-  `primaryRecordedThisTurn` flag.
-
-- **Status bar syncs the ACTUAL session model** (Bug B). `RouterState` started
-  as a guess (tier `"fast"`, model null); pi's session default never emits
-  `model_select`, so the badge could show a model that was never running
-  (e.g. `[🦾 MiniMax-M3?]` while `glm-5.3-flash` actually ran). `session_start`
-  now syncs `ctx.model`, and `message_end` syncs the streaming message's
-  `provider` / `modelId` — both display-only, no `setModel` (session_start
-  stays observe-only per SPEC contract).
-
-### Contract changes
-
-- Status-bar orchestration label: dropped the "avg" suffix (median now).
-  Old-contract assertions moved in `tests/orchestrate.test.ts` and
-  `tests/status-bar.test.ts` (one each).
-
-## [1.4.1] — Failover on 402 Insufficient Balance; hero refresh
+- Refreshed hero illustration.
 
 ### Fixed
 
@@ -461,11 +473,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   to the keyword signatures. 402 inherits the same 4xx 16m-start backoff as 429
   via `code.startsWith('4')` in `markModelFailed` (no backoff change).
 
-### Changed
-
-- Refreshed hero illustration.
-
-## [1.4.0] — EV economics routing, gear presets, doc-aware judge
+## [1.4.0] - 2026-08-29 — EV economics routing, gear presets, doc-aware judge
 
 ### Added
 
@@ -508,16 +516,7 @@ delta, so the rule only cares how badly a fumble hurts.
 - Model-switch failures were silent: `pi.setModel` returning `false` (provider
   auth not configured) now warns and the bar falls back with a `?` marker.
 
-## [1.3.1] — pi-tui runtime dependency + release gates
-
-### Fixed
-
-- **`Cannot find package '@earendil-works/pi-tui'` on npm-installed builds.**
-  pi installs the extension subtree with `--omit=peer --config.auto-install-peers=false`,
-  so a peerDependencies-only declaration was never installed there and the compiled
-  `dist/tui/*` lazy imports failed at runtime. `@earendil-works/pi-tui` is now a real
-  `dependencies` entry (kept in peerDependencies for the host contract), restoring the
-  v0.4.0–v0.8.2 packaging pattern.
+## [1.3.1] - 2026-08-29 — pi-tui runtime dependency + release gates
 
 ### Added
 
@@ -530,7 +529,16 @@ delta, so the rule only cares how badly a fumble hurts.
   - `pack-check` enforces that allowlisted host bundles (pi-tui) live in BOTH
     `dependencies` and `peerDependencies`.
 
-## [1.3.0] — Orchestration acceptance audit + prompt overhaul
+### Fixed
+
+- **`Cannot find package '@earendil-works/pi-tui'` on npm-installed builds.**
+  pi installs the extension subtree with `--omit=peer --config.auto-install-peers=false`,
+  so a peerDependencies-only declaration was never installed there and the compiled
+  `dist/tui/*` lazy imports failed at runtime. `@earendil-works/pi-tui` is now a real
+  `dependencies` entry (kept in peerDependencies for the host contract), restoring the
+  v0.4.0–v0.8.2 packaging pattern.
+
+## [1.3.0] - 2026-08-28 — Orchestration acceptance audit + prompt overhaul
 
 ### Added
 
@@ -570,12 +578,10 @@ delta, so the rule only cares how badly a fumble hurts.
   plugin while staying factual; Pi Agent badge links to the pi.dev package
   page; new Acceptance audit section.
 
-### Tests
-
-- 369 tests pass (16 files; +24 since v1.2.0 — audit deterministics, verdict
+- **Tests:** 369 tests pass (16 files; +24 since v1.2.0 — audit deterministics, verdict
   parser, goal threading, prompt-structure and status-bar updates).
 
-## [1.2.0] — Orchestration hardening + stale-model cleanup
+## [1.2.0] - 2026-08-28 — Orchestration hardening + stale-model cleanup
 
 ### Added
 
@@ -591,6 +597,10 @@ delta, so the rule only cares how badly a fumble hurts.
   providers.
 - **Startup model coverage:** `ROADMAP` Phase 2 row + SPEC Risks updated to
   document the convergence + hard-cap enforcement.
+
+### Changed
+
+- **Tests:** 346 tests pass (15 files); new failover case for `unsupported_model`.
 
 ### Fixed
 
@@ -619,11 +629,16 @@ delta, so the rule only cares how badly a fumble hurts.
   `switch failed` warnings remain visible — they only fire on a real
   routing attempt, not on every config round-trip.
 
-### Tests
+## [1.1.1] - 2026-08-26 — Logging & status-bar display fixes
 
-- 346 tests pass (15 files); new failover case for `unsupported_model`.
+### Added
 
-## [1.1.1] — Logging & status-bar display fixes
+- **Startup version banner** — `init()` now logs `[ShiftRouter] vX.Y.Z loaded` (version read from `package.json` relative to `dist/`). Makes stale builds detectable at a glance.
+- **AGENTS.md mandatory pre-e2e checklist** — documents the build-before-e2e rule the agent must follow.
+
+### Changed
+
+- **Tests:** 338 tests pass (15 files; +3 since v1.1.0).
 
 ### Fixed
 
@@ -632,22 +647,7 @@ delta, so the rule only cares how badly a fumble hurts.
 - **Status bar didn't follow native model switches** (`/model` / `Ctrl+P`) — only router-driven switches updated the badge. Now listens to pi's `model_select` event (docs-recommended for status bars) via pure helper `syncSessionModel()`. Tier re-inferred from membership — display-only, zero routing impact.
 - **Failover exhaustion was invisible when `inlineToast` disabled** — exhausted same-tier candidates left pi retrying the same dead endpoint with no visible warning. Now `console.warn`s unconditionally when a failover is detected but `no healthy <tier>-tier candidate` exists. Cross-tier switching stays disabled by principle.
 
-### Added
-
-- **Startup version banner** — `init()` now logs `[ShiftRouter] vX.Y.Z loaded` (version read from `package.json` relative to `dist/`). Makes stale builds detectable at a glance.
-- **AGENTS.md mandatory pre-e2e checklist** — documents the build-before-e2e rule the agent must follow.
-
-### Tests
-
-- 338 tests pass (15 files; +3 since v1.1.0).
-
-## [1.1.0] — Orchestration actually works now; full status-bar telemetry
-
-### Fixed
-
-- **Orchestrator prompt never reached the LLM in v1.0.x** (#7) — the `(event as any).systemPrompt = ...` mutation was dead code: pi reads the handler *return value* (`handlerResult.systemPrompt`). Injection now uses the return-value contract, deferred to end-of-handler so model switching still runs on orchestration turns.
-- **Subagent detection was always false in v1.0.x** (#7) — dot-access on pi's internal `Extension.tools` Map never resolves; now uses `pi.getAllTools()` / `pi.getActiveTools()` with try/catch fallback.
-- **Status bar stuck on "🪄 orchestrating…"** (#6) — four-layer hardening: manualOverride entry guard; unconditional orchestration cleanup in `agent_end` (before early returns); try/catch error containment around the post-Judge section; defensive reset on `session_start`.
+## [1.1.0] - 2026-08-26 — Orchestration actually works now; full status-bar telemetry
 
 ### Added
 
@@ -658,16 +658,30 @@ delta, so the rule only cares how badly a fumble hurts.
   - `/router off` keeps telemetry: `⛔ • 55 tok/s` instead of bare `⛔`
 - **Per-worker throughput measurement** (#9) — spawn wall-clock paired back via `toolCallId` on `tool_result`; readings live in `orchestration.workerSpeeds` (auto-reset with the task).
 
-### Tests
+### Changed
 
-- 335 tests pass (15 files; +30 since v1.0.1).
+- **Tests:** 335 tests pass (15 files; +30 since v1.0.1).
 
-## [1.0.1] — Custom-provider support, branch protection policy, expandEnv fix
+### Fixed
+
+- **Orchestrator prompt never reached the LLM in v1.0.x** (#7) — the `(event as any).systemPrompt = ...` mutation was dead code: pi reads the handler *return value* (`handlerResult.systemPrompt`). Injection now uses the return-value contract, deferred to end-of-handler so model switching still runs on orchestration turns.
+- **Subagent detection was always false in v1.0.x** (#7) — dot-access on pi's internal `Extension.tools` Map never resolves; now uses `pi.getAllTools()` / `pi.getActiveTools()` with try/catch fallback.
+- **Status bar stuck on "🪄 orchestrating…"** (#6) — four-layer hardening: manualOverride entry guard; unconditional orchestration cleanup in `agent_end` (before early returns); try/catch error containment around the post-Judge section; defensive reset on `session_start`.
+
+## [1.0.1] - 2026-08-22 — Custom-provider support, branch protection policy, expandEnv fix
 
 ### Added
 
 - **Custom providers via `~/.pi/agent/models.json`** (#1) — merge user-supplied providers over the built-in catalog with env-expandable inline `apiKey`. Built-in models survive; same-id custom models replace per pi semantics. Provider-level fields (`baseUrl`, `api`, `apiKey`) supported; custom models are upserted by `id`. Backward-compatible: a missing or empty `models.json` is non-fatal.
 - **Branch protection workflow documented** (#3) — `AGENTS.md` now describes the 7-step standard flow for any change (branch off `main`, commit, push, open PR, wait for review, squash-merge, verify), plus five edge cases (hotfixes, version bumps, tag pushes, working-tree-only fixes, reverts) and the rationale for layering Hard Stop on top of GitHub-enforced branch protection.
+
+### Changed
+
+- **SPEC.md §5.4** — documented `apiKey` resolution order (auth.json → inline apiKey → skip), `baseUrl` fallback chain (modelInfo → provEntry → `""`), cheapest-fallback eligibility (custom providers with env-set apiKey ARE eligible; `defaultModel` is NOT consulted), and the `_modelsStore` cache-invalidation limitation (editing `models.json` requires a pi restart).
+- **Hard Stop rule extended** (#3) — `gh pr create` and `gh pr merge` now require explicit user approval, on par with `git push` and `npm publish`.
+
+- **Tests:** 320 tests pass (15 files; +15 since v1.0.0).
+- No breaking changes; default behavior for existing configs is unchanged.
 
 ### Fixed
 
@@ -676,17 +690,7 @@ delta, so the rule only cares how badly a fumble hurts.
 - **`/router config` showed a stale model list** — `_modelsStore` was cached for the lifetime of the pi session, so the picker kept showing a startup snapshot even after the user added or removed providers in `~/.pi/agent/models.json` (or after pi-agent updated `models-store.json`). The wizard now calls `invalidateModelsStoreCache()` at entry, forcing a fresh re-read of both files. `invalidateConfigCache()` also clears `_modelsStore` defensively (any config-save signal implies possible catalog changes). `loadModelsStore()` accepts optional path overrides for testing. 4 new tests cover the cached-vs-fresh paths.
 - **Status bar stuck on "🪄 orchestrating…"** — after an orchestration turn ended (agent_end) or after `/router orchestrate off`, the status bar continued to show the orchestration label until the next event that refreshed it (next turn, message_end). The `agent_end` handler now calls `updateBar()` after `exitOrchestration`; `/router orchestrate off` now calls `updateStatus()` after `resetOrchestration`. Extracted `formatStatusBarLabel(cfg, s)` as a pure helper for direct testing. 6 new tests cover the lifecycle transitions.
 
-### Changed
-
-- **SPEC.md §5.4** — documented `apiKey` resolution order (auth.json → inline apiKey → skip), `baseUrl` fallback chain (modelInfo → provEntry → `""`), cheapest-fallback eligibility (custom providers with env-set apiKey ARE eligible; `defaultModel` is NOT consulted), and the `_modelsStore` cache-invalidation limitation (editing `models.json` requires a pi restart).
-- **Hard Stop rule extended** (#3) — `gh pr create` and `gh pr merge` now require explicit user approval, on par with `git push` and `npm publish`.
-
-### Notes
-
-- 320 tests pass (15 files; +15 since v1.0.0).
-- No breaking changes; default behavior for existing configs is unchanged.
-
-## [1.0.0] — Task-level orchestration: the CTO delegates to Fast subagents
+## [1.0.0] - 2026-08-13 — Task-level orchestration: the CTO delegates to Fast subagents
 
 ### Added
 
@@ -706,7 +710,7 @@ delta, so the rule only cares how badly a fumble hurts.
 
 - None (orchestration is additive; default behavior for existing configs is unchanged).
 
-## [0.10.0] — Cache-aware routing, judge reason, coverage reporting
+## [0.10.0] - 2026-08-12 — Cache-aware routing, judge reason, coverage reporting
 
 ### Added
 
@@ -721,15 +725,15 @@ delta, so the rule only cares how badly a fumble hurts.
 - **`judge.md` refined + compressed.** Review-task row added (small well-defined flaw with a routine fix → fast; review as deliverable → smart), with guardrails: security review never downgraded, user explicit intent wins, decision question prompts critical thinking. Prompt compressed from 7509 → 5822 chars (below the pre-reasoning baseline) with all 100 functional phrases verified preserved.
 - **Verbose log cleanup.** Single `judge: tier conf=N reason=X window=[..]` line; removed duplicate `Judge → tier` and dead `Judge raw: undefined` debug.
 
-### Fixed
-
-- **Menu-matching emoji collision.** `🧠 Cache-aware routing` matched the Smart editor first, silently making the cache-aware config unreachable. Now matched by text keyword `Cache-aware`.
-
 ### Removed
 
 - **`---` menu separators** (unsupported by pi-tui `SelectList`; selecting one exited the wizard silently).
 
-## [0.9.1] — Slogan philosophy unified across docs and judge prompt
+### Fixed
+
+- **Menu-matching emoji collision.** `🧠 Cache-aware routing` matched the Smart editor first, silently making the cache-aware config unreachable. Now matched by text keyword `Cache-aware`.
+
+## [0.9.1] - 2026-08-10 — Slogan philosophy unified across docs and judge prompt
 
 ### Changed
 
@@ -743,7 +747,7 @@ delta, so the rule only cares how badly a fumble hurts.
 
 - **`PLAN.md` deleted as redundant.** Its phase history, file structure, and roadmap were fully superseded by ROADMAP.md + CHANGELOG.md + SPEC.md; its "next step" (npm publish) was already done as of v0.9.0, and the doc had no remaining references.
 
-## [0.9.0] — Cost telemetry, smart-tier savings baseline, cooldown rescale
+## [0.9.0] - 2026-08-08 — Cost telemetry, smart-tier savings baseline, cooldown rescale
 
 ### Added
 
@@ -754,7 +758,7 @@ delta, so the rule only cares how badly a fumble hurts.
 - **Cooldown backoff rescaled for hour-scale rate windows.** `markModelFailed` now uses multiplier 4 (`BASE * 4^(attempts-1)`) and caps at **6 hours** instead of 30 minutes: 1m → 4m → 16m → 1h4m → 4h16m → 6h. The old 30m cap caused repeated 429 re-hits across hour-long coding-plan rate windows (e.g. M3 quota). Escalation persists across natural expiry — a thawed model that fails again continues from the previous `attempts` tier rather than resetting (verified by new test). `clearModelCooldown` still fully clears on 2xx recovery. **4xx vs 5xx split**: failover-worthy 4xx (429/quota — client-side limits) now skips the first two tiers and starts at 16m via `COOLDOWN_START_ATTEMPTS_4XX`; 5xx keeps the 1m start. SPEC §8.5.2 and README updated.
 - **`/router status` reorganized for readability.** Output is now grouped into `Tiers / Session / Stats / Detail / Config` sections: human-friendly turns/upgrades/downgrades summary at the top, raw window/counts moved to a bottom `Detail` section for power users, and the configured tier chains shown first. `formatStats` gains a `Judge: 🧭 <fast-tier chain>` line and drops its duplicate cooldown block (now shown once under Session).
 
-## [0.8.3] — Judge cooldown sharing, packaging, README restructure
+## [0.8.3] - 2026-08-08 — Judge cooldown sharing, packaging, README restructure
 
 ### Changed
 
@@ -768,7 +772,7 @@ delta, so the rule only cares how badly a fumble hurts.
 
 - **Judge no longer wastes 429 calls on a known-broken fast model.** Before this change, the Judge walked the fast-tier chain in priority order on every `before_agent_start`, but only `agent_end` (a full turn failure) wrote into `state.modelCooldowns`. So if the fast-tier's first model was rate-limited, every Judge invocation re-hit it — burning a 429 call before falling back to the next model. If the Judge happened to pick `smart` that turn, the model stayed uncooled indefinitely and the 429-then-retry pattern repeated forever. Now `classify()` surfaces the failover signature (HTTP 429/5xx, body containing `rate_limit` / `quota` / `rate_limit_error`) via a new `onFailure` callback, and `index.ts` wires it to `markModelFailed`. Network errors, timeouts, 401/403 auth errors, and unparseable responses still do **not** cool down — they are not failover signatures and would over-block the turn path (SPEC §8.5.3). Affected files: `src/judge.ts`, `src/index.ts`, `SPEC.md` §4.6 + §8.5.2(5). 7 new tests in `tests/judge-fallback.test.ts`.
 
-## [0.8.2] — Docs + Judge prompt clarity
+## [0.8.2] - 2026-08-06 — Docs + Judge prompt clarity
 
 ### Changed
 
@@ -778,20 +782,18 @@ delta, so the rule only cares how badly a fumble hurts.
   - `src/prompts/judge.md` opening paragraph, tier definitions, and Examples table
   - `AGENTS.md` Architecture Principle "Two tiers, not three" updated to reflect the role-not-judgment framing
 
-### Documentation
-
 - **Added "Recommended Model Pairings" section** to `README.md` and `README.zh-CN.md` — four patterns (token-plan bundles / local by VRAM / same-provider tier ladder / cross-provider pairing) that help users pick concrete fast / smart combos without prescribing provider-specific JSON. All model IDs verified against HuggingFace's `safetensors` total weight size + `models.dev` release dates on 2026-08.
 - **Generalized absolute install paths** — replaced three hard-coded `/Users/greener/project/slimrouter` references in `README.md`, `README.zh-CN.md`, and `CONTRIBUTING.md` with the portable form `pi install <path-to-this-repo>`.
 - **Added Hard-Stop rule to `AGENTS.md`** — the agent must NOT run `git push` or `npm publish` without explicit user approval in the same turn. "Commit" is local and reversible; "push" and "publish" are public and irreversible. The change came from a regression where the agent pushed without confirmation.
 
-## [0.8.1] — Judge crash fix
+## [0.8.1] - 2026-08-05 — Judge crash fix
 
 ### Fixed
 
 - **Judge "Cannot read 'slice' of undefined" crash** — when an LLM endpoint returns HTTP 200 with an error-shaped body (no `choices[]`, which some OpenAI-compatible providers do for 429/5xx), `JSON.stringify(undefined)` returned the actual `undefined` value, which then crashed `content.slice(...)` in the verbose log. Wrapped all `.slice()` calls in a `jsonStr()` helper that returns the literal string `"undefined"` for `undefined` input. Regression tests added for "200 + error body" and "200 + empty choices" scenarios.
 - **README badges restored** — TypeScript + Pi Agent badges removed in the earlier SEO pass are back. They signal language stack and that this is a pi-coding-agent extension.
 
-## [0.8.0] — Token throughput + `/router stats` + Tuning Guide
+## [0.8.0] - 2026-08-03 (unpublished development snapshot) — Token throughput + `/router stats` + Tuning Guide
 
 ### Added
 
@@ -819,7 +821,7 @@ delta, so the rule only cares how badly a fumble hurts.
 
 ---
 
-## [0.7.0] — Confidence-weighted sliding window
+## [0.7.0] - 2026-08-03 (unpublished development snapshot) — Confidence-weighted sliding window
 
 ### Added
 
@@ -837,7 +839,7 @@ delta, so the rule only cares how badly a fumble hurts.
 
 ---
 
-## [0.6.0] — Runtime failover (exponential backoff)
+## [0.6.0] - 2026-08-01 — Runtime failover (exponential backoff)
 
 ### Added
 
@@ -884,7 +886,7 @@ delta, so the rule only cares how badly a fumble hurts.
 - `findBestModelForTier()` accepts an optional `isCooldown` predicate.
 - `processRoute()` accepts an optional `now` parameter (testability).
 
-## [0.5.0] — Multi-model fallback chain editor
+## [0.5.0] - 2026-08-01 — Multi-model fallback chain editor
 
 ### Added
 
@@ -952,7 +954,16 @@ delta, so the rule only cares how badly a fumble hurts.
 - Added README section **Releasing a new version** documenting the publish flow
   (npm version bump → prepublishOnly → publish → tag → push).
 
-## [0.4.1] — 2026-08-16
+## [0.4.1] - 2026-07-27
+
+### Added
+
+- **`pack:check` script** (`scripts/pack-check.mjs`) — a publish-state validator
+  that catches the same class of bug above automatically. Checks: host packages
+  are not in `dependencies`, compiled output contains no runtime value-imports of
+  host packages, required files (README / LICENSE / CHANGELOG / dist/index.js /
+  dist/prompts/judge.md) exist and are matched by `files`, `pi.extensions` paths
+  resolve on disk, `engines.node` is declared. Wired into `prepublishOnly` and CI.
 
 ### Fixed
 
@@ -972,16 +983,7 @@ delta, so the rule only cares how badly a fumble hurts.
   - Reimplement `getSelectListTheme` locally using the `Theme` instance that
     `ctx.ui.custom()` injects as a factory parameter.
 
-### Added
-
-- **`pack:check` script** (`scripts/pack-check.mjs`) — a publish-state validator
-  that catches the same class of bug above automatically. Checks: host packages
-  are not in `dependencies`, compiled output contains no runtime value-imports of
-  host packages, required files (README / LICENSE / CHANGELOG / dist/index.js /
-  dist/prompts/judge.md) exist and are matched by `files`, `pi.extensions` paths
-  resolve on disk, `engines.node` is declared. Wired into `prepublishOnly` and CI.
-
-## [0.4.0] — 2026-08-15
+## [0.4.0] - 2026-07-26
 
 ### Added
 
@@ -1015,7 +1017,7 @@ delta, so the rule only cares how badly a fumble hurts.
 - `typebox` from peerDependencies (was never used).
 - Outdated references to three-tier architecture and heuristic Judge from docs.
 
-## [0.3.1] — 2026-08-12
+## [0.3.1] - 2026-07-25
 
 ### Added
 
@@ -1043,28 +1045,32 @@ delta, so the rule only cares how badly a fumble hurts.
   because `max_tokens:10` was too small for chain-of-thought. Now reliably returns
   valid JSON.
 
-## [0.3.0] — 2026-08-09
-
-### Changed (Breaking)
-
-- **Three tiers → Two tiers**: `light`/`medium`/`flagship` → `fast` (🦾 programmer) / `smart` (🧠 CTO).
-  Classification dimension changed from **task topic** (QA vs coding vs design) to **mental mode**
-  (execution vs judgment). See SPEC §2.2 for the new framing.
-
-- **`session_start` no longer calls `pi.setModel()`** — the router is now read-only at session start.
-  It respects whatever model the user has configured in pi. Model switching only happens during
-  `before_agent_start` when the routing decision demands it.
-
-- **Config format flattened**: removed `judge.provider`/`judge.model`/`judge.timeout` (Judge always
-  uses Fast tier's model). Removed `routing.upgrade` / `routing.downgrade.flagship` / `routing.downgrade.medium`
-  / `routing.downgrade.maxWindowSize`. Replaced with `routing.window: { size, threshold }` and
-  `routing.judgeTimeout`.
-
-- `resolveJudgeEndpoint()` → `resolveFastEndpoint()`. Judge model = Fast tier's model.
+## [0.3.0] - 2026-07-25
 
 ### Added
 
 - Proper CTO/Programmer framing throughout documentation — README, SPEC, AGENTS.
+
+### Changed
+
+- **Breaking:** **Three tiers → Two tiers**: `light`/`medium`/`flagship` → `fast` (🦾 programmer) / `smart` (🧠 CTO).
+  Classification dimension changed from **task topic** (QA vs coding vs design) to **mental mode**
+  (execution vs judgment). See SPEC §2.2 for the new framing.
+
+- **Breaking:** **`session_start` no longer calls `pi.setModel()`** — the router is now read-only at session start.
+  It respects whatever model the user has configured in pi. Model switching only happens during
+  `before_agent_start` when the routing decision demands it.
+
+- **Breaking:** **Config format flattened**: removed `judge.provider`/`judge.model`/`judge.timeout` (Judge always
+  uses Fast tier's model). Removed `routing.upgrade` / `routing.downgrade.flagship` / `routing.downgrade.medium`
+  / `routing.downgrade.maxWindowSize`. Replaced with `routing.window: { size, threshold }` and
+  `routing.judgeTimeout`.
+
+- **Breaking:** `resolveJudgeEndpoint()` → `resolveFastEndpoint()`. Judge model = Fast tier's model.
+
+- **Tests:** Rewrote all 12 tests for two-tier: upgrade (fast→smart), downgrade (smart→fast with window),
+  stay, window cap, manual override, judge fallback.
+- **Tests:** Removed three-tier-specific tests (multi-step downgrades, cross-tier upgrade window cleanup).
 
 ### Removed
 
@@ -1073,13 +1079,7 @@ delta, so the rule only cares how badly a fumble hurts.
 - `UpgradeConfig`, `DowngradeConfig`, `DowngradeTierConfig`, `JudgeConfig` interfaces.
 - Light/Medium/Flagship tier references from all source files, config files, and tests.
 
-### Tests
-
-- Rewrote all 12 tests for two-tier: upgrade (fast→smart), downgrade (smart→fast with window),
-  stay, window cap, manual override, judge fallback.
-- Removed three-tier-specific tests (multi-step downgrades, cross-tier upgrade window cleanup).
-
-## [0.2.0] — 2026-08-01
+## [0.2.0] - 2026-07-24
 
 ### Added
 
@@ -1093,11 +1093,9 @@ delta, so the rule only cares how badly a fumble hurts.
 - Replaced `ctx.ui.textInput()` (does not exist) with `ctx.ui.input()`.
 - Internal: `pickModel` now consumes the TUI picker factory; the legacy letter-index and pagination-button flows are removed.
 
-### Dependencies
+- **Dependencies:** `devDependencies`: added `@earendil-works/pi-tui@^0.81.0` for type definitions and local builds. At runtime the package is resolved through the host pi-coding-agent installation.
 
-- `devDependencies`: added `@earendil-works/pi-tui@^0.81.0` for type definitions and local builds. At runtime the package is resolved through the host pi-coding-agent installation.
-
-## [0.1.0] — 2026-07-23
+## [0.1.0] - 2026-07-22
 
 ### Added
 
@@ -1123,3 +1121,41 @@ delta, so the rule only cares how badly a fumble hurts.
 - Separate `/route-config` command (merged into `/router config`).
 - Separate Judge model configuration (always uses Light tier's model).
 - Multi-select model picker (replaced with single-select radio).
+
+[Unreleased]: https://github.com/green-dalii/pi-shift-router/compare/v1.10.0...HEAD
+[1.10.0]: https://github.com/green-dalii/pi-shift-router/compare/v1.9.0...v1.10.0
+[1.9.0]: https://github.com/green-dalii/pi-shift-router/compare/v1.8.0...v1.9.0
+[1.8.0]: https://github.com/green-dalii/pi-shift-router/compare/v1.7.2...v1.8.0
+[1.7.2]: https://github.com/green-dalii/pi-shift-router/compare/v1.7.1...v1.7.2
+[1.7.1]: https://github.com/green-dalii/pi-shift-router/compare/v1.7.0...v1.7.1
+[1.7.0]: https://github.com/green-dalii/pi-shift-router/compare/v1.6.0...v1.7.0
+[1.6.0]: https://github.com/green-dalii/pi-shift-router/compare/v1.5.1...v1.6.0
+[1.5.1]: https://github.com/green-dalii/pi-shift-router/compare/v1.5.0...v1.5.1
+[1.5.0]: https://github.com/green-dalii/pi-shift-router/compare/v1.4.3...v1.5.0
+[1.4.3]: https://github.com/green-dalii/pi-shift-router/compare/v1.4.2...v1.4.3
+[1.4.2]: https://github.com/green-dalii/pi-shift-router/compare/v1.4.1...v1.4.2
+[1.4.1]: https://github.com/green-dalii/pi-shift-router/compare/v1.4.0...v1.4.1
+[1.4.0]: https://github.com/green-dalii/pi-shift-router/compare/v1.3.1...v1.4.0
+[1.3.1]: https://github.com/green-dalii/pi-shift-router/compare/v1.3.0...v1.3.1
+[1.3.0]: https://github.com/green-dalii/pi-shift-router/compare/v1.2.0...v1.3.0
+[1.2.0]: https://github.com/green-dalii/pi-shift-router/compare/v1.1.1...v1.2.0
+[1.1.1]: https://github.com/green-dalii/pi-shift-router/compare/v1.1.0...v1.1.1
+[1.1.0]: https://github.com/green-dalii/pi-shift-router/compare/v1.0.1...v1.1.0
+[1.0.1]: https://github.com/green-dalii/pi-shift-router/compare/v1.0.0...v1.0.1
+[1.0.0]: https://github.com/green-dalii/pi-shift-router/compare/v0.10.0...v1.0.0
+[0.10.0]: https://github.com/green-dalii/pi-shift-router/compare/v0.9.1...v0.10.0
+[0.9.1]: https://github.com/green-dalii/pi-shift-router/compare/v0.9.0...v0.9.1
+[0.9.0]: https://github.com/green-dalii/pi-shift-router/compare/v0.8.3...v0.9.0
+[0.8.3]: https://github.com/green-dalii/pi-shift-router/compare/v0.8.2...v0.8.3
+[0.8.2]: https://github.com/green-dalii/pi-shift-router/compare/v0.8.1...v0.8.2
+[0.8.1]: https://github.com/green-dalii/pi-shift-router/compare/v0.6.0...v0.8.1
+[0.8.0]: https://github.com/green-dalii/pi-shift-router/commit/de6073a
+[0.7.0]: https://github.com/green-dalii/pi-shift-router/commit/de6073a
+[0.6.0]: https://github.com/green-dalii/pi-shift-router/compare/v0.5.0...v0.6.0
+[0.5.0]: https://github.com/green-dalii/pi-shift-router/compare/v0.4.0...v0.5.0
+[0.4.1]: https://github.com/green-dalii/pi-shift-router/commit/43b8688
+[0.4.0]: https://github.com/green-dalii/pi-shift-router/commit/ff15ff2
+[0.3.1]: https://github.com/green-dalii/pi-shift-router/commit/8e8b02e
+[0.3.0]: https://github.com/green-dalii/pi-shift-router/commit/fcc27f7
+[0.2.0]: https://github.com/green-dalii/pi-shift-router/commit/fb00b03
+[0.1.0]: https://github.com/green-dalii/pi-shift-router/commit/6f2f8f8

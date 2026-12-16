@@ -1,10 +1,24 @@
 # 故障排查
 
+> 适用版本 pi-shift-router v1.10.0 · 最近校对 2026-12 · [English](TROUBLESHOOTING.md)
+
 ## Judge 解析失败
 
 - **推理模型 token 不够** —— DeepSeek Reasoner 等把推理放在 `reasoning_content`、JSON 放在 `content`。默认 `max_tokens: 4000`；极长 prompt 可能不足。`/router verbose` 看原始响应。
 - **Provider 不支持 JSON mode** —— 部分自定义 OpenAI 兼容端点忽略 `response_format`。
-- **API key 失效** —— 检查 pi-agent 的 `auth.json`。
+
+## `⚠ judge unavailable` 的两个原因
+
+该警告末尾只有两种原因，含义不同：
+
+- **`⚠ judge unavailable (no judge endpoint configured)`** —— 没有任何 judge 端点被解析出来（默认 `fast-chain` 模式下就是 Fast 链）。此时没有发起请求。检查 `/router config` → `🧭 Judge` 和 provider 的鉴权。
+- **`⚠ judge unavailable (every judge endpoint failed)`** —— 端点解析出来了，但每次尝试都失败：HTTP 错误（包括 401/403）、网络/超时，或 200 但无法解析。路由器保持原档位，不猜。
+
+完整提示还会带上 `— routing is off this turn: no model switch, no orchestration.`。`/router verbose` 会说明是哪个端点、为什么失败。key 被拒请看下一节。
+
+## 401 / 403：API key 无效或缺失
+
+打开 `/router verbose` 后，key 被拒会记录为 `[ShiftRouter] Judge API error 401 from <url>: <body>`（403 同形）；整条 judge 链都失败后，用户看到的则是 `⚠ judge unavailable (every judge endpoint failed)`。401/403 是鉴权问题，不是瞬时故障：它**不属于** failover 签名，路由器不会冷却该端点，等下去也没用。检查 pi 的 `auth.json` / 环境变量 / `models.json` 里的 provider key 以及 model id，再重试。它绝不会显示为 "Judge 解析失败" —— 后者是 200 响应但 body 里读不出 JSON。
 
 ## "Judge fetch failed for … : TypeError: Cannot read 'slice' of undefined"
 
@@ -28,7 +42,13 @@ v0.8.0 修复（commit `de6073a`+）。根因：`JSON.stringify(undefined)` 返�
 
 ## 向导“找不到模型”
 
-模型列表来自 pi-agent 的 `models-store.json`。新增 provider 后重启 pi-agent 让其重新发现。
+模型目录现在来自 pi 自己的 registry（`ctx.modelRegistry.getAvailable()`）——与 `/model` 同一份列表，只包含 pi 能完成鉴权的 provider（auth.json、环境变量、`models.json`、运行时登录）。`models-store.json` 只在没有 registry 时作为兜底。三种提示，三种原因：
+
+- **`No models match your search`** —— 向导的 "Search all models" 搜索框没有找到 id 或 provider 包含该关键词的模型。没有东西坏掉，换个更宽的关键词。
+- **`No authenticated providers — run /login for a provider before configuring tiers`** —— 模型库里有模型，但没有一个通过 pi 的鉴权检查。运行 `/login`，或在环境变量 / `models.json` 里配置该 provider 的 key。
+- **`No models found in models-store.json`** —— pi 的 registry 与兜底模型库都拿不出任何可用模型。先配置 provider 及其鉴权。
+
+如果你刚往 `models.json` 加了模型却没出现，用向导菜单里的 `🔄 Model catalog — refresh now`。它会执行 pi 的 registry 刷新，等待期间显示 `⏳ refreshing model catalog…`，结束后报告新的模型数量。
 
 ## 状态栏一直显示 ⛔
 
@@ -37,6 +57,10 @@ v0.8.0 修复（commit `de6073a`+）。根因：`JSON.stringify(undefined)` 返�
 ## "Model not found" 警告
 
 配置的 model ID 在 Provider 中不存在。更新 ID 或重跑 `/router config`（向导只会列出真实存在的模型）。
+
+## `[ShiftRouter] Model switch FAILED: …`
+
+切换路径打出的控制台警告：`pi.setModel` 对解析出的模型返回了 false，通常是因为 pi 运行时里该 provider 没有配置鉴权。档位保持不变。检查 `~/.pi/agent/models.json` + `auth.json` 里的 provider，然后重试或用 `/router config` 重选。若是抛出的异常，则记录为小写的 `[ShiftRouter] Model switch failed: …`。
 
 ## Provider 返回 402 / "Insufficient Balance"，但路由器不切换
 
@@ -60,7 +84,7 @@ Codex 把订阅额度耗尽报成
 `usage limit` 视为 429 类 failover 签名，耗尽的 Codex 模型进入 16m 冷却，
 同档下一个模型自动接管。旧版本请升级到 **pi-shift-router ≥ 1.4.3**。
 
-### verbose 日志写到哪了？（以及为什么不打印到控制台）
+## verbose 日志写到哪了？（以及为什么不打印到控制台）
 
 打开 verbose（`/router verbose` 或 `ux.routerLogVerbose`）后，路由器把每次决策、
 Judge 调用与每轮诊断追加写入 **`~/.pi/agent/logs/shift-router.log`**，另开终端 tail 即可：
@@ -75,11 +99,13 @@ tail -f ~/.pi/agent/logs/shift-router.log
 
 ## 总是被降级到 Fast
 
-Judge 误分类（`/router verbose` 查看）或阈值太激进。调高：
+Judge 误分类（`/router verbose` 查看）或 θ 定得太高。调高 R = `economics.reworkPenalty`：θ = 1/R，R 越大，Smart 的门槛越低。
 
 ```json
-"routing": { "window": { "size": 5, "threshold": 0.8, "minConfidence": 0.5 } }
+"routing": { "economics": { "reworkPenalty": 5 }, "window": { "size": 5, "minConfidence": 0.5 } }
 ```
+
+`/router sport` 是 R 5（θ 0.2，更激进），`/router eco` 是 R 2（θ 0.5，更保守）；命名预设 `economics.mode` 会覆盖 `reworkPenalty`。旧版 `window.threshold` 只要不是已失效的默认值 `0.6` 仍会直接覆盖 θ——删掉它，交给 `economics` 决定。
 
 ---
 
@@ -87,10 +113,10 @@ Judge 误分类（`/router verbose` 查看）或阈值太激进。调高：
 
 编排（SPEC §9.3）需要同时满足以下条件：
 
-1. **`/router status` 显示 `Orchestration: 🪄 auto`** —— 若显示 `✗ (off)`，运行 `/router orchestrate auto`（或改配置文件 `orchestration.mode`）。
+1. **`/router status` 显示 `orchestration: 🪄 auto, idle`**（运行中显示 `, ACTIVE`）—— 若显示 `orchestration: 🪄 off, idle`，运行 `/router orchestrate auto`（或改配置文件 `orchestration.mode`）。
 2. **已安装 pi-subagents** —— 必须有 `subagent` 工具。检查 `~/.pi/agent/settings.json` 里是否有 `npm:pi-subagents`，或 `pi list`。没有它，复杂任务直接在 Smart 档运行（不派发）——这是设计内的降级，不是 bug。
 3. **该轮被判为 `smart`** —— 编排只在复杂任务上触发。`fast` 判定意味着普通路由，这是设计。试一个真正复杂的请求（架构设计、多步规划、以审核为交付物），并用 `/router verbose` 看是否出现 `judge: smart`。
-4. **Smart 模型可解析** —— Smart 档至少要有一个 pi 能找到的模型（不在冷却、在模型库中注册）。若 `requireSmartModel` 为 true（默认）且模型不可解析，编排被跳过。
+4. **Smart 模型可解析** —— Smart 档至少要有一个 pi 能找到的模型（不在冷却、在 pi 的模型目录中）。若 `requireSmartModel` 为 true（默认）且模型不可解析，编排被跳过。
 
 用 `/router verbose` 逐步验证：
 
@@ -100,8 +126,14 @@ Judge 误分类（`/router verbose` 查看）或阈值太激进。调高：
 [ShiftRouter] 🪄 orchestration turn ended — exited orchestrator state
 ```
 
-若看到 `judge: smart` 但没有 `🪄 orchestrating` 行，说明上面某个门没通过——检查 1–4。若看到 `🧭 judging…` 但 judge 返回 `fast`，说明模型判定该任务属例行——这是 Judge 在干活，不是路由 bug。
+若看到 `judge: smart` 但没有 `🪄 orchestrating` 行，说明上面某个门没通过——检查 1–4。若在状态栏看到 `🧭 judging`（路由器会让后面的点动起来）但 judge 返回 `fast`，说明模型判定该任务属例行——这是 Judge 在干活，不是路由 bug。
 
 ## 编排轮次没有实际派发
 
 编排指令告诉 Smart 用 `subagent` 工具，但派不派发是 LLM 的判断。如果它自己实现了任务，要么任务比判定时想的简单，要么该模型对派发引导不够上心。这不阻塞：工作还是以 Smart 质量完成了。调试可检查编排 prompt（已注入 system prompt，verbose 模式可见）和轮次末尾的 CTO 总结。
+
+## 相关文档
+
+- [README](../README.zh-CN.md) —— 安装、快速上手与功能总览。
+- [配置与调参参考](CONFIG.zh-CN.md) —— Judge 模式、经济学（θ / `reworkPenalty`）与全部配置项。
+- [模型选型目录](MODELS.zh-CN.md) —— 怎么挑 Fast/Smart 模型、编程套餐与本地模型。

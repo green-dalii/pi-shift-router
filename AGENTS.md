@@ -43,7 +43,7 @@ This document is the developer handbook for pi-shift-router. It defines the phil
 - **Phased development.** MVP proves the core path first. Iterate on polish and breadth afterward.
 - **Commit messages use module prefix:** `feat:` / `fix:` / `refactor:` / `docs:` / `test:` / `chore:`.
 - **TDD on all logic changes.** Write failing tests first (red), then implement (green). The core routing, EV-decision, audit, and config logic MUST have test coverage — a change without a failing-then-passing test is incomplete. Contract changes may update existing tests, but only as a documented part of the change (the PR body lists which old-contract assertions moved); never silently weaken a test to make it pass.
-- **Never merge or publish autonomously. Every change must pass, in order: (1) local gates, (2) CI green, (3) user e2e — only then merge.** Local gates = `vitest` → `tsc` → `copy-assets` → `pack:check` → `check:isolated` → `shazam_verify` (same order CI runs them). Then push + open a PR and WAIT for CI to be green (`gh pr checks`). Then ask the user to e2e-test the BUILT working tree (see pre-e2e checklist). The agent must NOT `gh pr merge`, self-approve, or `npm publish` until the user has explicitly approved after their e2e — even if CI is green. Merging before user e2e is a process violation.
+- **Never merge or publish autonomously. Every change must pass, in order: (1) local gates, (2) CI green, (3) user e2e — only then merge.** Local gates = `vitest` → `tsc` → `copy-assets` → `pack:check` → `check:isolated` → `shazam_verify`. CI's order is different and authoritative: typecheck → build → test → coverage → pack:check → check:isolated (`.github/workflows/ci.yml`). Then push + open a PR and WAIT for CI to be green (`gh pr checks`). Then ask the user to e2e-test the BUILT working tree (see pre-e2e checklist). The agent must NOT `gh pr merge`, self-approve, or `npm publish` until the user has explicitly approved after their e2e — even if CI is green. Merging before user e2e is a process violation.
 - **Principle changes update SPEC first.** Any change to philosophy, architecture, or user-facing contract must land in `SPEC.md` (or `AGENTS.md` for developer-policy changes) before code.
 - **PRs stay focused.** One logical change per PR. Split large changes into smaller reviewable pieces.
 - **Mandatory pre-e2e checklist.** Whenever asking the user to e2e-test changes, the agent MUST, in the same turn:
@@ -102,7 +102,7 @@ Every public release (`npm publish`) goes through a fixed 9-step sequence. The a
    - After merge, verify no orphan PRs remain: `gh pr list --state open` should show nothing that is already contained in `main` (`git diff main origin/<head-branch>` empty ⇒ close it as superseded rather than merging an empty squash).
 
 1. **Verify locally.** Run, in order:
-   - `node --experimental-vm-modules node_modules/vitest/vitest.mjs run` — all tests pass (currently 373 tests across 17 files).
+   - `node --experimental-vm-modules node_modules/vitest/vitest.mjs run` — all tests pass (read the count from the run output; it was 778 tests across 35 files in 2026-12).
    - `node node_modules/typescript/lib/tsc.js` — TypeScript strict compile passes.
    - `node scripts/copy-assets.mjs` — syncs `src/prompts/` into `dist/prompts/`.
    - `node scripts/pack-check.mjs` — `pack:check` passes (engines.node, files, allowlisted host deps, etc.).
@@ -112,7 +112,7 @@ Every public release (`npm publish`) goes through a fixed 9-step sequence. The a
    - `patch` (0.0.X) — bug fixes, docs-only changes, prompt-only changes, test-only changes.
    - `minor` (0.X.0) — new features, new tier, new command, new TUI component, new docs section.
    - `major` (X.0.0) — breaking config changes, breaking API changes, removal of a feature.
-   - The repo `package.json` version must always be the **next** version higher than the latest published npm version (`npm view pi-shift-router version`). A stale `package.json` is a release bug.
+   - The repo `package.json` version must always be the **next** version higher than the latest published npm version (`npm view pi-shift-router version`). If that looks stale, the local npm registry may be a mirror — the authoritative check is `curl -s https://registry.npmjs.org/pi-shift-router`. A stale `package.json` is a release bug.
 3. **Update `CHANGELOG.md`.** New top entry `## [X.Y.Z] — <one-line summary>` with sub-sections `### Added` / `### Changed` / `### Fixed` / `### Removed` (Keep a Changelog format). The summary line must be ≤ 10 words. Each user-facing change gets one bullet.
 4. **Update the README head metadata** in `README.md` / `README.zh-CN.md`. Both have a non-visible SEO block at the top of the file and it IS a version callout: `latest: vX.Y.Z`, `last-updated: YYYY-MM`, plus `features:` / `search-intents:` for anything user-visible the release added. **This drifted silently from v1.4.0 to v1.5.0** (both READMEs still said `latest: v1.4.0` / `last-updated: 2026-08` while npm was on 1.5.0) — treat these two lines as mandatory release fields, not optional prose.
 5. **Commit the release locally.** One commit,

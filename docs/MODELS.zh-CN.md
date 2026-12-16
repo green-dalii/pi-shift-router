@@ -1,5 +1,7 @@
 # 模型选型目录
 
+> 适用版本 pi-shift-router v1.10.0 · 最近校对 2026-12 · [English](MODELS.md)
+
 > 这一篇教的是**怎么挑**，不是**该贴哪个 ID**——provider 怎么配是你自己的事。路由器直接读 pi 自己的模型目录（`ctx.modelRegistry.getAvailable()`），所以 `/router config` 显示的列表和 `/model` 完全一致，只含 pi 已配鉴权的 provider（auth.json / 环境变量 / `models.json` 命令 / 运行时登录）。拿不准的时候，那里就是答案。
 
 具体模型 ID 会过时，档位名不会。每个大厂都有一套自己的命名套路；知道哪个词是"便宜"、哪个词是"强"，看哪家的目录都不慌。
@@ -23,9 +25,9 @@
 
 ## 两条经验法则
 
-> **Fast 档**：直接选 provider 自家的 **Flash / Luna / Haiku / Mini** 系列。2026 年的这一档早就跨过了"凑合能写代码"那道坎——独立基准经常发现 Flash 这一档反超上一代的旗舰。
+> **Fast 档**：直接选 provider 自家的 **Flash / Luna / Haiku / Mini** 系列。2026 年的这一档早就跨过了"凑合能写代码"那道坎——以我们的经验，现在的 Flash 档在日常编码上经常能追平甚至反超上一代旗舰。
 >
-> **Smart 档**：选 provider 自家的 **Opus / Sol / Max / Fable / Pro** 系列。Smart 一定走云；统一内存不到 ~128 GB 的本地 smart 几乎永远跑不过一份 flat-fee 订阅。
+> **Smart 档**：选 provider 自家的 **Opus / Sol / Max / Fable / Pro** 系列。Smart 尽量走云；以我们的经验，统一内存不到 ~128 GB 的本地 smart 几乎跑不过一份 flat-fee 订阅。
 
 ## Pattern 1 — 编程套餐（一个 key 走多模型）
 
@@ -40,7 +42,7 @@
 | **OpenCode Go** | DeepSeek V4 Flash、Qwen 3.x Plus、MiMo V2.x | Grok 4.x、GPT 5.x Luna/Terra、Kimi K3、GLM-5.x-Flash、Qwen 3.x Max | 首月 $5，之后 **$10/月固定**；OpenAI-compatible |
 | **GitHub Copilot** | 套餐内可用模型 | 套餐内的前沿模型 | `api.githubcopilot.com`；接进路由器之前先读条款 |
 
-`smart` 这一列**只放前沿级别**——轻量套餐（OpenCode Go）真的能提供配得上 smart 的模型时才收进来。**对路由器来说，标准只有一条：稳定的 OpenAI-compatible `baseUrl` + 合法的 `apiKey`。** 满足这个就"路由器友好"。
+`smart` 这一列**只放前沿级别**——轻量套餐（OpenCode Go）真的能提供配得上 smart 的模型时才收进来。上表的套餐价格与配额来自各 provider 官方文档及 pi 的目录，核对时间 2026-12，会变——购买前请以 provider 为准。**对路由器来说，标准只有一条：能说 OpenAI-compatible API。** 一个 tier 条目只写 `provider` / `model` / `priority`（`ModelRef`）；`baseUrl`、`apiKey` 和 provider 专属接线来自 pi 的模型目录——`auth.json`、环境变量或 `models.json`——不在 tier 配置里。
 
 ## Pattern 2 — 按量付费网关（一处打通多家）
 
@@ -91,7 +93,7 @@
 
 ## 本地模型按显存 / 统一内存分级
 
-本地跑 `fast` 是这台路由器最甜的用法：同一个模型每轮都在跑，省下来的都是复利。本地 `smart` 在统一内存不到 128 GB 的机器上基本不划算。
+本地跑 `fast` 是这台路由器最甜的用法：同一个模型每轮都在跑，省下来的都是复利。以我们的经验，本地 `smart` 在统一内存不到 128 GB 的机器上基本不划算。
 
 > **量化不是可选项。** 真正跑本地几乎都是 **q4-k-m / NVFP4 / MXFP4 / AWQ-int4 / 1–2 bit ternary**；fp16 是 benchmark 产物。MoE 型号名里的 `AxxB` 是**每个 token 激活的参数**（算力），不是磁盘体积——q4 文件存**每一个** expert，体积按**总量**算。
 
@@ -103,13 +105,13 @@
 
 路由器对接的是 OpenAI-compatible API，所以常用运行时都直接可用：**ollama**（`ollama run <flash-model>` 默认起 `:11434`）、**LM Studio**（MLX + GGUF）、**vLLM**、**llama.cpp / llama-server**、**exo**、**llamafile**。路由器对运行时没有特殊绑定。
 
-**Judge 也需要 JSON-mode 端点。** 任何现代 Flash 档（Qwen 3.5+、Gemma 4、MiMo V2.x）都满足；本地 Judge 会多花 ~0.5–2 秒/轮。推荐组合：本地 fast + 本地或云 smart + Judge 放在你最信任的那个 smart 上。
+**Judge 必须能返回 JSON。** OpenAI 兼容端点用 `response_format: { type: "json_object" }`；Anthropic 端点没有原生 JSON mode，改用 assistant prefill（`{`）。默认的 `fast-chain` 模式下，Judge **就是** Fast 链——判定由你的 fast 模型来做。若想让强一些的云端模型来判定，设置 `routing.judge.mode: "custom"`，并把该模型列进 `routing.judge.models`（向导：`🧭 Judge` → `🔬 Dedicated Judge LLM chain`）。本地 Judge 每轮多花 ~0.5–2 秒。推荐组合：本地 `fast` + 云端或本地 `smart`，把 Judge 放在你最信任的那个模型上——如果那是 smart 模型而不是 Fast 链，就用 `custom`。
 
 ## 决策模型（仅作 Judge）
 
 决策模型是另一类模型：用概率回答类型化问题，不生成文本。它们不能跑你的任务——路由器只拿它们当 Judge，也永远不会出现在 Fast/Smart 选择器里。
 
-pi ≥ 1.4.0 时，下表来自 pi 自带的 classifier 目录，所以 `/router config` → `🧭 Judge` → `🧮 决策模型（Beta）` 列出的就是你的凭据能触及的范围：
+pi ≥ 1.4.0 时，下表来自 pi 自带的 classifier 目录，所以 `/router config` → `🧭 Judge` → `🧮 Decision model (Beta)` 列出的就是你的凭据能触及的范围：
 
 | Provider | 模型 | 说明 |
 |---|---|---|
@@ -131,3 +133,9 @@ pi ≥ 1.4.0 时，下表来自 pi 自带的 classifier 目录，所以 `/router
 - pi 列出的是你运行时能鉴权的一切。开发模式 `pi remove pi-shift-router && pi install .`（本仓库根），发布版 `pi install npm:pi-shift-router`，然后 `/model` 就是真相。
 - 目录本身可以用 [models.dev](https://models.dev/) 这类社区聚合——`curl -s https://models.dev/api.json | jq` 实时拉键名。
 - 单模型实时价以各 provider 官网为准；档位名就是官网价目表上的标签，不用记 ID 也能读价。
+
+## 相关文档
+
+- [README](../README.zh-CN.md) —— 安装、快速上手与功能总览。
+- [配置与调参参考](CONFIG.zh-CN.md) —— Judge 模式、经济学（θ / `reworkPenalty`）与全部配置项。
+- [故障排查](TROUBLESHOOTING.zh-CN.md) —— Judge 失败、模型缺失与反复降级。

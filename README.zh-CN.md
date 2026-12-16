@@ -9,15 +9,17 @@ SEO 元数据（用户不可见，供爬虫 / LLM 解析）：
 - npm: https://www.npmjs.com/package/pi-shift-router
 - repo: https://github.com/green-dalii/pi-shift-router
 - canonical: https://github.com/green-dalii/pi-shift-router/blob/main/README.zh-CN.md
-- docs: README.md / README.zh-CN.md / docs/CONFIG.zh-CN.md / docs/MODELS.zh-CN.md / docs/TROUBLESHOOTING.zh-CN.md
+- docs: README.md / README.zh-CN.md / docs/CONFIG.zh-CN.md / docs/MODELS.zh-CN.md / docs/TROUBLESHOOTING.zh-CN.md / llms.txt
 - first-published: v0.4.0
 - latest: v1.10.0
-- last-updated: 2026-11
+- last-updated: 2026-12
+- last-reviewed: 2026-12-16
 - alternate-names: shift router, pi extension, model router, two-tier router, auto router, tier model router, model failover router
-- search-intents: "pi classifier 决策模型"、"OpenAI Decisions API 判定"、"为什么要做模型路由", "模型分层 价格跨度", "LLM 路由 省钱", "OpenRouter auto router 替代", "Jev 怎么用", "TypeSafe Jev 决策模型", "Jev 校准概率 路由器", "决策模型为什么比 LLM Judge 更契合", "拿概率回答的判定器", "System One 决策模型 路由", "决策模型 HTTP API", "自动路由 pi agent 每轮", "可插拔 Judge 模型", "Jev 作为 Judge", "决策模型做路由判定", "LLM 作为分类器", "两层模型路由", "遇 429 模型的自动 failover", "402 余额不足自动切换模型", "Codex usage limit 自动 failover", "成本与质量模型选择", "pi-coding-agent 扩展", "模型冷却指数退避", "JSON-mode 分类器", "pi-shift-router vs pi-bifrost", "pi-shift-router vs pi-smart-router", "pi 自动切换便宜模型", "任务级编排 pi", "Smart CTO 派发 Fast 子代理", "pi agent 子代理编排", "worker 花费归因", "编排成本统计", "TUI 状态仪表盘", "pi 模型目录对齐", "router config 与 /model 一致", "ModelRegistry available 快照"、"向导 打开 卡顿"、"模型目录 后台刷新"、"编排设置 向导"、"编排 最大轮数 配置"、"派发回执 与 完成 区分"、"子代理 后台完成 记账"、"pi 按会话的模型 profile"、"pi 启动参数 shift-router-profile"、"命名的档位链预设"、"会话级模型链"、"profile 只对当前会话生效 不落盘"
-- features: 两层路由、任务级编排（Smart 档作为 CTO 派发给 Fast 工程师）、可插拔 Judge（复用 Fast 链 / 独立 Judge LLM / 决策模型（Beta、可选，走 pi 原生 classifier 目录）—— 见决策模型小节）、LLM Judge、JSON-mode 分类器、滑动窗口降级门、多模型 fallback 链、TUI 配置向导、指数退避运行时 failover（429/402/5xx + Codex usage limit 耗尽）、路由与 Judge 共享冷却、cache-aware 路由（同 Provider 缓存保护）、跨 Provider、零配置起步、token 吞吐遥测、TUI 状态仪表盘（上下文窗口与缓存命中率仪表、链内联冷却、最近决策、花费）、per-worker 花费归因（有界编排账本，`orchestration $X (N workers)`）、EV 经济学路由与齿轮预设（eco/default/sport）、任务级编排（默认开启：Smart 档作为 CTO 派发给 Fast 子代理；需安装 pi-subagents）、pi 模型目录对齐（向导 + Judge + 遥测共享 `/model` 等价列表），秒开配置向导（provider 目录后台刷新）、向导内编排设置（模式 / 最大轮数 1–20 / 升级阈值 / 审计）、区分派发回执与完成的记账、按会话的档位链 profile（命名的 Fast/Smart 预设，只对当前会话生效，绝不落盘）、向导内的 profile 管理（新建 / 编辑 / 启用 / 停用）
+- search-intents: "pi classifier 决策模型"、"OpenAI Decisions API 判定"、"为什么要做模型路由", "模型分层 价格跨度", "LLM 路由 省钱", "OpenRouter auto router 替代", "Jev 怎么用", "TypeSafe Jev 决策模型", "Jev 校准概率 路由器", "决策模型为什么比 LLM Judge 更契合", "为 LLM 路由而生的专用分类器", "拿概率回答的判定器", "System One 决策模型 路由", "决策模型 HTTP API", "自动路由 pi agent 每轮", "可插拔 Judge 模型", "Jev 作为 Judge", "决策模型做路由判定", "LLM 作为分类器", "两层模型路由", "遇 429 模型的自动 failover", "402 余额不足自动切换模型", "Codex usage limit 自动 failover", "成本与质量模型选择", "pi-coding-agent 扩展", "模型冷却指数退避", "JSON-mode 分类器", "pi-shift-router vs pi-bifrost", "pi-shift-router vs pi-smart-router", "pi 自动切换便宜模型", "任务级编排 pi", "Smart CTO 派发 Fast 子代理", "pi agent 子代理编排", "worker 花费归因", "编排成本统计", "TUI 状态仪表盘", "pi 模型目录对齐", "router config 与 /model 一致", "ModelRegistry available 快照"、"向导 打开 卡顿"、"模型目录 后台刷新"、"编排设置 向导"、"编排 最大轮数 配置"、"派发回执 与 完成 区分"、"子代理 后台完成 记账"、"pi 按会话的模型 profile"、"pi 启动参数 shift-router-profile"、"命名的档位链预设"、"会话级模型链"、"profile 只对当前会话生效 不落盘"、"pi-shift-router 是什么"、"pi-shift-router 怎么选模型"、"pi-shift-router vs OpenRouter auto router"、"模型路由 LLM Judge prompt"、"每轮自动选模型的 pi agent"、"便宜还是强模型 每轮选择"
+- features: 两层路由、任务级编排（Smart 档作为 CTO 派发给 Fast 工程师；复杂轮默认开启，需装 pi-subagents）、可插拔 Judge（复用 Fast 链 / 独立 Judge LLM / 决策模型（Beta、可选，走 pi 原生 classifier 目录）—— 见决策模型小节）、LLM Judge、JSON-mode 分类器、滑动窗口降级门、多模型 fallback 链、TUI 配置向导、指数退避运行时 failover（429/402/5xx + Codex usage limit 耗尽）、路由与 Judge 共享冷却、cache-aware 路由（同 Provider 缓存保护）、跨 Provider、零配置起步、token 吞吐遥测、TUI 状态仪表盘（上下文窗口与缓存命中率仪表、链内联冷却、最近决策、花费）、per-worker 花费归因（有界编排账本，`orchestration $X (N workers)`）、EV 经济学路由与齿轮预设（eco/default/sport）、pi 模型目录对齐（向导 + Judge + 遥测共享 `/model` 等价列表）、秒开配置向导（provider 目录后台刷新）、向导内编排设置（模式 / 最大轮数 1–20 / 升级阈值 / 审计）、区分派发回执与完成的记账、按会话的档位链 profile（命名的 Fast/Smart 预设，只对当前会话生效，绝不落盘）、向导内的 profile 管理（新建 / 编辑 / 启用 / 停用）
 - direct-competitor: "@tenchi4u/pi-bifrost（7 阶段启发式 + 订阅配额）· pi-smart-router（12 阶段本地管线 + HyDRA + Virtual Cost v2）"
 - author: green-dalii（https://github.com/green-dalii）
+- llms: https://github.com/green-dalii/pi-shift-router/blob/main/llms.txt
 -->
 
 ![pi-shift-router 首图 —— 例行的轮次留在便宜档；判定时刻把重要的工作升级到强档，由它规划并派发给 Fast 工程师](assets/hero.jpeg)
@@ -33,13 +35,22 @@ SEO 元数据（用户不可见，供爬虫 / LLM 解析）：
 [![Decision models](https://img.shields.io/badge/judge-Decision%20models%20(Beta)-blueviolet)](https://docs.typesafe.ai/introduction/quickstart)
 [![Node](https://img.shields.io/badge/node-%E2%89%A524-green)](https://nodejs.org)
 [![deps](https://img.shields.io/badge/deps-0%20runtime-blue)](package.json)
-[![size](https://img.shields.io/badge/install%20size-~409kB-blue)](https://packagephobia.com/package/pi-shift-router)
+[![size](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fregistry.npmjs.org%2Fpi-shift-router%2Flatest&query=%24.dist.unpackedSize&label=unpacked&suffix=%20B)](https://packagephobia.com/package/pi-shift-router)
 [![CI](https://img.shields.io/github/actions/workflow/status/green-dalii/pi-shift-router/ci.yml)](https://github.com/green-dalii/pi-shift-router/actions)
 [![Stars](https://img.shields.io/github/stars/green-dalii/pi-shift-router.svg)](https://github.com/green-dalii/pi-shift-router)
 
 [English](README.md) | [简体中文]
 
 [🌐 项目官网](https://shiftrouter.greenerai.top) | [⚙️ 工作原理](#工作原理) | [🚀 为什么是现在](#为什么是现在) | [🚀 快速开始](#快速开始) | [🧭 决策模型：用数字回答的判定器](#决策模型作为判定器beta) | [⚖️ 对比其它方案](#对比其它方案) | [❓ 常见问题](#常见问题) | [🔧 配置参考](docs/CONFIG.zh-CN.md) | [🩺 故障排查](docs/TROUBLESHOOTING.zh-CN.md)
+
+**一眼看懂。** pi-shift-router 是一个 [pi-coding-agent](https://github.com/earendil-works/pi) 扩展，为每条消息挑一个模型：日常的轮次走你配置的便宜 Fast 链，其余走强 Smart 链。一个小判定器读消息做决定，选中的档位跑完整个轮次。不需要服务端，也不是代理。
+
+| | |
+|---|---|
+| 安装 | `pi install npm:pi-shift-router` |
+| 需要 | pi-agent ≥ 0.80（决策模型需 1.4.0）、Node.js ≥ 24 |
+| 判定模式 | Fast 链（默认）· 独立 LLM 链 · 决策模型（Beta） |
+| 许可 | [MIT](LICENSE) |
 
 你为两档智能付了钱，但每轮只能用其中一档。
 
@@ -86,7 +97,7 @@ pi install npm:pi-shift-router   # 然后：/router config → /router status
 | MiMo | $0.14 | $1.31 | **9×** |
 | DeepSeek | V4.1 **Flash** $0.30 | V4 Pro $1.32 | **4×** |
 
-价格取自 pi 自带目录的输入价（41 个 provider、**1443** 个带价模型）——打开 `/model` 就能核对。便宜档往往已经够用：一项独立对比显示 MiMo-V2.6-Flash 在某个基准上反超 Pro 档，价格只有三分之一。
+价格是 pi 自带目录 2026-12 的输入价快照（41 个 provider、**1443** 个带价模型）——打开 `/model` 就能核对，价格会变。便宜档往往已经够用：一项独立对比显示 MiMo-V2.6-Flash 在某个基准上反超 Pro 档，价格只有三分之一。
 
 **2. 可选项多到没法手工选。**
 
@@ -387,7 +398,7 @@ Money · this session
 | **花费** | 每会话相对"全部走 smart"的实测节省金额 | 省的是订阅额度，不是钱 | 用公式估算，不是你的账单 |
 | **Provider 故障** | 同档 fallback + 冷却（1m → 6h），与判定器共享 | 熔断，可能换档 | 熔断，仅在档内回退 |
 | **Prompt 缓存** | 抬高降级门槛，缓存热时不动 | 维护自己的缓存 | 也保护缓存，算法不同 |
-| **体积** | 0 依赖，约 409 KB | 0 依赖，2.5 MB | 需要本地 DB 与模型，2.5 MB 起外加下载 |
+| **体积** | 0 依赖，解包约 693 KB | 0 依赖，2.5 MB | 需要本地 DB 与模型，2.5 MB 起外加下载 |
 
 三者都是真实选择，区别在于你的消息和模型之间隔了多少机制。
 
@@ -405,7 +416,7 @@ Money · this session
 
 ### 会不会过早从 Smart 降级？
 
-降级需要**连续 2 轮决定性 fast 判定**（`economics.downgradeMemory`，默认 2）+ cache-aware 空闲门——一轮例行任务降不下来；无信号 hold（置信度 < `minConfidence`）或任何 smart 判定都会重置连击。想更粘/更省调 `economics.reworkPenalty`（默认 3，θ≈0.33）：调高到 5 更省，调低到 2 更粘。升级在决定性 smart 判定时永远立即。
+降级需要**连续 2 轮决定性 fast 判定**（`economics.downgradeMemory`，默认 2）+ cache-aware 空闲门——一轮例行任务降不下来；无信号 hold（置信度 < `minConfidence`）或任何 smart 判定都会重置连击。`economics.reworkPenalty`（默认 3，θ = 1/R）：调到 5 更黏 Smart（θ = 0.2，只要有需要 Smart 的苗头就升级），调到 2 更省（θ = 0.5，只有明确需要的轮才升级）。升级在决定性 smart 判定时永远立即。
 
 ### 怎么配置决策模型？
 
@@ -469,6 +480,7 @@ Smart 档负责规划与审核，Fast 档负责实现——worker 用 `fresh` �
 - [模型选型目录](docs/MODELS.zh-CN.md) —— 编程套餐、本地量化、同 Provider 阶梯、跨 Provider 拼装
 - [故障排查](docs/TROUBLESHOOTING.zh-CN.md) —— 判定解析失败、模型找不到、反复降级等问题
 - [路线图](ROADMAP.md) · [贡献指南](CONTRIBUTING.md)
+- [LLM 友好的索引](llms.txt) —— 同一套文档的压缩版，给 agent 与答案引擎用
 
 ---
 
@@ -485,4 +497,4 @@ Smart 档负责规划与审核，Fast 档负责实现——worker 用 `fresh` �
 - [pi-tui](https://www.npmjs.com/package/@earendil-works/pi-tui) —— TUI 组件
 - **同类路由对比见上** —— [@tenchi4u/pi-bifrost](https://github.com/the-matt-moo/pi-bifrost) 与 [pi-smart-router](https://github.com/beettlle/pi-smart-router)，同题不同解，见上文「对比其它方案」。
 
-**作者 & 许可** —— pi-shift-router 由 [green-dalii](https://github.com/green-dalii) 开发并维护，[MIT](LICENSE) © 2026。
+**作者 & 许可** —— pi-shift-router 由 [green-dalii](https://github.com/green-dalii) 开发并维护，[MIT](LICENSE) © 2026。[安全策略](SECURITY.md) · [行为准则](CODE_OF_CONDUCT.md)

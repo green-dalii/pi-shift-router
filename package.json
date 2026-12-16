@@ -69,6 +69,10 @@
     "assets",
     "README.md",
     "README.zh-CN.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "CODE_OF_CONDUCT.md",
+    "llms.txt",
     "LICENSE",
     "CHANGELOG.md",
     "package.json"

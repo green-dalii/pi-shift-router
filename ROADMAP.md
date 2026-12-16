@@ -1,5 +1,7 @@
 # Roadmap
 
+> Applies to pi-shift-router v1.10.0 · Last reviewed 2026-12 · [README](README.md)
+
 Release history and planned work for **pi-shift-router**.
 
 ## Released
@@ -14,8 +16,8 @@ Release history and planned work for **pi-shift-router**.
 | v0.4.1 | Runtime `Cannot find package` fix + `pack:check` guard | ✅ |
 | v0.5.0 | Multi-model fallback chain editor | ✅ |
 | v0.6.0 | Runtime failover (exponential backoff, same-tier) | ✅ |
-| v0.7.0 | Confidence-weighted sliding window | ✅ |
-| v0.8.0 | Token throughput + `/router stats` + Tuning Guide | ✅ |
+| v0.7.0 | Confidence-weighted sliding window | Unpublished development snapshot |
+| v0.8.0 | Token throughput + `/router stats` + Tuning Guide | Unpublished development snapshot |
 | v0.8.1 | Judge crash fix + README badges restored | ✅ |
 | v0.8.2 | Docs + Judge prompt clarity (role-not-judgment framing) | ✅ |
 | v0.8.3 | Judge cooldown sharing + README restructure + packaging | ✅ |
@@ -41,14 +43,19 @@ Release history and planned work for **pi-shift-router**.
 | v1.7.2 | Config wizard opens instantly (lazy catalog, background refresh) | ✅ |
 | v1.8.0 | Decision judges run on pi's classifier layer (53 models, deprecated fallback) | ✅ |
 | v1.9.0 | Orchestration accounting fix (dispatch vs completion), budget 3 → 6, wizard Orchestration panel | ✅ |
+| v1.10.0 | Per-session tier-chain profiles | ✅ |
+
+> v0.1.0–v0.3.1 predate the npm package and were never published; v0.4.1 was
+> published without a git tag. v0.7.0 and v0.8.0 are unpublished development
+> snapshots. See [CHANGELOG.md](CHANGELOG.md) for the publication and dating notes.
 
 ## Planned
 
-**Priority order:** orchestration correctness (#57/#58) → effort control **static pins** (SPEC §9.5) → routing asymmetry (§2.3) → **per-session profiles (#65)** → config-layer switch (§5) → Phase 3 breadth. Orchestration goes first because it ships on by default and its accounting was wrong: a background launch receipt was scored as a completed worker, so 152 of 157 orchestrated turns reported no delegation and 4 of the 5 that did reported `$0.0000`. Effort control ships without touching θ: it is additive and opt-in; its **dynamic** half was shelved by G3. The routing-asymmetry revision must **not** be folded into either — θ stays untouched until real confidence data exists. Per-session profiles and the config-layer switch were planned as **one work item** (the whole-snapshot write was the profiles feature's only technical blocker); they were separated once the base/effective-config split made the invariant structural — the profile path has no write call at all, so a session's chains can no longer reach any file. The layer switch stays, as a pure hygiene item for ordinary settings.
+**Priority order:** effort control **static pins** (SPEC §9.5) → routing asymmetry (§2.3) → config-layer switch (§5) → Phase 3 breadth. Orchestration correctness (#57/#58) shipped in v1.9.0 and per-session profiles (#65) shipped in v1.10.0; both are out of the pending order. Orchestration was prioritized because it ships on by default and its accounting was wrong: a background launch receipt was scored as a completed worker, so 152 of 157 orchestrated turns reported no delegation and 4 of the 5 that did reported `$0.0000`. Effort control ships without touching θ: it is additive and opt-in; its **dynamic** half was shelved by G3. The routing-asymmetry revision must **not** be folded into either — θ stays untouched until real confidence data exists. Per-session profiles and the config-layer switch were planned as **one work item** (the whole-snapshot write was the profiles feature's only technical blocker); they were separated once the base/effective-config split made the invariant structural — the profile path has no write call at all, so a session's chains can no longer reach any file. The layer switch stays, as a pure hygiene item for ordinary settings.
 
 | Feature | Version | Notes |
 |---------|---------|-------|
-| **Orchestration correctness — dispatch vs completion, async ingestion, prompt** | in progress ([#57](https://github.com/green-dalii/pi-shift-router/issues/57), [#58](https://github.com/green-dalii/pi-shift-router/issues/58)) | SPEC §9.3. A launch receipt is no longer a completed worker; `subagent-notify` settles background runs; management calls stop consuming rounds; the gate reads the verdict; the prompt runs workers/reviewers in the foreground. A round is one worker + its review (a `reviewer` does not open one), the default budget moves 3 → 6, and `/router config` → 🪄 Orchestration exposes mode / rounds / escalation / audit. |
+| **Orchestration correctness — dispatch vs completion, async ingestion, prompt** | v1.9.0 ✅ shipped ([#57](https://github.com/green-dalii/pi-shift-router/issues/57), [#58](https://github.com/green-dalii/pi-shift-router/issues/58)) | SPEC §9.3. A launch receipt is no longer a completed worker; `subagent-notify` settles background runs; management calls stop consuming rounds; the gate reads the verdict; the prompt runs workers/reviewers in the foreground. A round is one worker + its review (a `reviewer` does not open one), the default budget moves 3 → 6, and `/router config` → 🪄 Orchestration exposes mode / rounds / escalation / audit. |
 | **Judge modes: fast-chain / dedicated LLM / decision model** | v1.7.0 ✅ shipped | SPEC §8. Additive: the LLM judge is retained. `routing.judge.mode` with `fast-chain` (default), `custom`, `decision`. |
 | **Effort control (thinking level)** — static pins only; dynamic step shelved by G3 | next | SPEC §9.5. Pin any supported level per tier (`off`…`max`), opt-in, off by default. Zero θ/cache change. Evidence: MEMORY 2026-09-23 and 2026-09-25 (G3). Tracking: [#43](https://github.com/green-dalii/pi-shift-router/issues/43). Sub-plan below. |
 | Routing asymmetry (§2.3) — directional θ, fast-band removal, hold semantics, cache gate | after effort | The upgrade-eager / downgrade-sticky fix: today any decisive `smart` verdict upgrades (θ always < minConfidence) while downgrades need conf > 0.78 **and** 2 consecutive verdicts **and** a 5-minute cache gate. Re-derive thresholds from measured confidence data. |
@@ -345,7 +352,7 @@ is unsupported, and never crosses tiers.
 
 ## Explicitly excluded (by design)
 
-These are deliberate non-goals, kept consistent with SPEC §0 ("Design Philosophy") and `AGENTS.md`:
+These are deliberate non-goals, kept consistent with the `## Philosophy` section of [AGENTS.md](AGENTS.md):
 
 - **3-tier routing** — execution vs judgment is the only meaningful axis (SPEC v0.3.0).
 - **Keyword/custom rules** — would violate "LLM Judge is the sole classifier" principle.

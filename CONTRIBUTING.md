@@ -1,212 +1,175 @@
 # Contributing to pi-shift-router
 
-Thank you for considering contributing to pi-shift-router! We welcome contributions of all kinds: bug reports, feature requests, documentation improvements, and code changes.
+Thanks for taking a look. Bug reports, documentation fixes and code all help.
 
-## Code of Conduct
+This is a small, opinionated project. The short version: prefer simple over clever, delete
+before you add, and put tests behind anything that changes routing.
 
-This project is committed to providing a welcoming, inclusive environment for everyone. By participating, you agree to:
+Participation is covered by the [Code of Conduct](CODE_OF_CONDUCT.md). Security issues do
+not go in the issue tracker — see [SECURITY.md](SECURITY.md).
 
-- Be respectful and constructive in all communications
-- Focus on what is best for the project and its users
-- Accept constructive criticism gracefully
-- Show empathy towards other community members
+## Opening an issue
 
-## How to Contribute
+Use the issue forms. They ask for what a maintainer would otherwise have to ask you for.
 
-### Reporting Bugs
+- **Bug report** — version (the top line of `/router status`), `pi --version`, Node
+  version, OS, steps to reproduce, and what you expected to happen. `~/.pi/agent/logs/shift-router.log`
+  helps when verbose logging is on (`/router verbose`). Redact API keys first.
+- **Feature request** — start with the problem, not only the proposed solution. Small,
+  focused requests get accepted faster.
 
-1. **Check existing issues** — Search the [issue tracker](https://github.com/green-dalii/pi-shift-router/issues) before filing a duplicate.
-2. **Use a clear title** — Summarize the problem concisely.
-3. **Provide reproduction steps** — Include the exact command, expected behavior, and actual behavior.
-4. **Include environment info** — pi-agent version, OS, Node.js version.
+Check [TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) first. It already covers the common
+failures: judge parse errors, missing models, failover, and orchestration that never
+delegates.
 
-### Feature Requests
+## Development setup
 
-1. **Open an issue** first to discuss the feature before implementing.
-2. **Describe the problem** you're trying to solve, not just your proposed solution.
-3. **Consider scope** — Small, focused changes have a much higher chance of acceptance.
-
-### Pull Requests
-
-1. **Fork the repository** and create a feature branch from `main`.
-2. **Follow the code philosophy:**
-   - Prefer pure functions over classes and mutable state
-   - Keep files small and focused on one responsibility
-   - Avoid adding external dependencies
-   - Flat code over nested — early return, extract helpers
-   - Delete code before adding it — ask "is this truly needed?"
-3. **Write clear commit messages** with the module prefix:
-   - `feat:` — New feature
-   - `fix:` — Bug fix
-   - `refactor:` — Code restructuring
-   - `docs:` — Documentation changes
-   - `test:` — Test additions or changes
-   - `chore:` — Build/config changes
-4. **Keep PRs focused** — One logical change per PR. Large changes should be broken into smaller PRs.
-5. **Update documentation** — README, SPEC, and inline code comments as needed.
-
-### Development Setup
+Node.js **≥ 24** is required (`engines.node` in `package.json`); CI runs on Node 24.
 
 ```bash
 git clone https://github.com/green-dalii/pi-shift-router.git
 cd pi-shift-router
-npm install
-```
-
-### Type Checking
-
-```bash
+npm ci
 npm run typecheck
+npm test
 ```
 
-This project is pure TypeScript with strict mode enabled. Ensure your changes pass type checking before submitting.
+## Where things live
 
-### Tests
+| Path | Role |
+|---|---|
+| `src/index.ts` | The only entry point. Registers the pi lifecycle hooks and slash commands. |
+| `src/router.ts` | The routing decision: EV rule, sliding window, model switch. |
+| `src/judge.ts` | LLM judge: prompt, JSON/decision parsing, fallbacks. |
+| `src/decision.ts` | Decision-model transport and per-protocol timeout floors. |
+| `src/tier.ts` | Tier validation, model lookup, display formatting. |
+| `src/failover.ts` | Error signatures, exponential-backoff cooldowns, same-tier fallback. |
+| `src/orchestrate.ts` | Task-level orchestration state, prompts, worker accounting. |
+| `src/audit.ts` | Post-turn acceptance audit (deterministic checks + LLM pass). |
+| `src/profiles.ts` | Per-session profile lookup and selection helpers. |
+| `src/config.ts` | Config load/save for user + project layers, migration, resolution. |
+| `src/commands.ts` | `/router`, `/route-force`, and the config wizard. |
+| `src/model-source.ts` | Reads pi's model registry; `models-store.json` is the fallback. |
+| `src/stats.ts` | Cost telemetry and the all-smart savings baseline. |
+| `src/status-bar.ts` | The footer badge shown while a turn is judged or run. |
+| `src/log.ts` | Router log writer (`PI_SHIFT_ROUTER_LOG` overrides the path). |
+| `src/provider-attribution.ts` | Session and provider attribution for our own outbound calls. |
+| `src/tui/` | TUI components: model picker, chain editor, status panel. |
+| `src/types.ts` | Types plus `DEFAULT_CONFIG` — the single source for defaults. |
+
+`src/index.ts` registers the pi hooks: `model_select`, `session_start`,
+`before_agent_start`, `tool_call`, `tool_result`, `message_start`, `message_end`,
+`turn_end`, `agent_end`, `agent_settled`, and `after_provider_response`. If you add one,
+keep the routing logic in `router.ts` — hooks only wire things together.
+
+**Dependency rule:** imports point one way — `index.ts` is the entry, the routing engine
+(`router.ts`, `judge.ts`, `tier.ts`, `failover.ts`, `orchestrate.ts`, …) sits below it,
+then `config.ts`, then `types.ts`. No circular imports. `src/tui/` contains leaf UI code.
+See [SPEC.md](SPEC.md) for the full design contract.
+
+## Running the checks
+
+CI runs these, in this order:
 
 ```bash
-npm test          # one-shot
-npm run test:watch  # watch mode
+npm run typecheck        # tsc --noEmit, strict
+npm run build            # tsc + copy src/prompts to dist/
+npm run test             # vitest, one shot
+npm run test:coverage    # thresholds on src/router.ts and src/failover.ts
+npm run pack:check       # publish-state rules (files list, host deps, engines)
+npm run check:isolated   # pack → isolated install → native load of every dist module
 ```
 
-The routing engine has unit tests in `tests/router.test.ts`. Add tests when changing the core algorithm in `src/router.ts`.
+`test:coverage` enforces ≥90% lines/functions/statements and ≥85% branches on
+`src/router.ts` and `src/failover.ts`. A change without a failing-then-passing test is
+incomplete for the core routing, EV-decision, audit and config logic.
 
-## Architecture Notes
-
-```
-src/
-├── index.ts       # Entry point: pi-agent lifecycle hooks
-├── router.ts      # Core routing engine (sliding window + processRoute)
-├── judge.ts       # LLM classifier (JSON mode) with "hold position" fallback
-├── tier.ts        # Tier validation and model lookup
-├── config.ts      # Configuration persistence (user + project layers)
-├── commands.ts    # Slash command handlers and the config wizard
-├── tui/           # TUI components (model picker)
-└── types.ts       # All type definitions and DEFAULT_CONFIG
-```
-
-**Dependency rule:** `index → router → judge|tier → config → types`. No circular imports.
-
-## Architecture
-
-```mermaid
-flowchart LR
-    subgraph Entry
-        I["index.ts<br/>Lifecycle hooks"]
-    end
-    subgraph Engine
-        R["router.ts<br/>processRoute + sliding window"]
-        J["judge.ts<br/>LLM classifier (JSON mode)"]
-        T["tier.ts<br/>Model lookup"]
-        F["failover.ts<br/>Cooldown + same-tier fallback"]
-    end
-    subgraph Persistence
-        C["config.ts<br/>JSON persistence"]
-    end
-    subgraph UX
-        M["commands.ts<br/>Slash commands + wizard"]
-    end
-
-    I --> R & M
-    R --> J & T & F
-    M --> C
-    T --> C
-    F --> C
-    C --> Y["types.ts<br/>DEFAULT_CONFIG"]
-```
-
-### Module Map
-
-| File | Responsibility |
-|------|---------------|
-| `index.ts` | Lifecycle hooks: `session_start` (read-only), `before_agent_start` (classify + route), `agent_end` (failover), `after_provider_response` (cooldown recovery) |
-| `router.ts` | `processRoute()`, `applyModelSwitch()`, sliding window |
-| `judge.ts` | LLM Judge with JSON-mode enforcement + 3-layer parse fallback |
-| `tier.ts` | Model lookup, `findBestModelForTier()`, display formatting |
-| `failover.ts` | Runtime failover: exponential-backoff cooldowns, error signatures, same-tier fallback |
-| `config.ts` | JSON persistence, `resolveFastEndpoints()`, validation |
-| `commands.ts` | `/router`, `/route-force`, config wizard |
-| `tui/model-picker.ts` | TUI picker mirroring pi's native `/model` UX |
-| `tui/fallback-chain-editor.ts` | Chain editor: add / remove / reorder tier models with hotkeys |
-| `types.ts` | All interfaces + `DEFAULT_CONFIG` |
-
-### Dependency Chain
-
-```
-index.ts → router.ts → judge.ts | tier.ts | failover.ts → config.ts → types.ts
-commands.ts → config.ts, tier.ts, router.ts, types.ts
-```
-
-One-way, no cycles. See [`SPEC.md`](SPEC.md) for the full design.
-
-## Development
-
-### Local install (for testing in pi)
-
-The canonical install is the npm package. For local dev iteration against your checkout, use pi's path install:
-
-```bash
-# Remove any globally-installed version first (avoid duplicate plugins)
-pi remove pi-shift-router
-
-# Install from local path — runs `npm install` against this folder
-pi install <path-to-this-repo>    # e.g. `pi install .` from the repo root, or `pi install ~/code/pi-shift-router`
-```
-
-After changing `src/`, rebuild and restart pi-agent:
-
-```bash
-npm run build
-# restart pi-agent
-```
-
-### Scripts
+Useful commands while iterating:
 
 | Script | What it does |
 |--------|--------------|
-| `npm run build` | TypeScript compile + copy `prompts/` to `dist/` |
-| `npm run typecheck` | `tsc --noEmit` strict mode |
-| `npm test` | Run vitest once |
 | `npm run test:watch` | vitest watch mode |
 | `npm run clean` | Remove `node_modules/` and `dist/` |
+| `npm run prepublishOnly` | The full gate that runs before publish |
 
-## License
+The routing engine has unit tests in `tests/router.test.ts`; the EV decision, failover,
+cache-aware routing and confidence window have their own files
+(`router-ev.test.ts`, `failover-turn.test.ts`, `cache-aware.test.ts`,
+`confidence-window.test.ts`). Start there when you change behaviour.
 
-By contributing, you agree that your contributions will be licensed under the [MIT](LICENSE) license.
+## Local install (test it in pi)
 
-## Releasing a new version
-
-Only maintainers do this. Releases follow a manual checklist because pi's sandbox blocks
-`npm run` exit codes and the npm cache is owned by root; the workaround is documented here
-so future releases stay reproducible.
-
-```bash
-# 1. Bump version (commit message will follow the modules convention)
-npm version patch   # or: minor / major
-
-# 2. Validate before publish (test + build + pack:check).
-#    If you hit "EPERM" or "Maximum call stack size exceeded" under a sandbox,
-#    run the underlying commands directly:
-node --experimental-vm-modules node_modules/vitest/vitest.mjs run
-node node_modules/typescript/lib/tsc.js
-node scripts/copy-assets.mjs
-node scripts/pack-check.mjs
-
-# 3. Publish. Use --ignore-scripts when the npm wrapper returns 255
-#    even though the underlying commands succeed.
-NPM_CONFIG_CACHE=/tmp/npm-cache npm publish --ignore-scripts \
-  --registry=https://registry.npmjs.org/
-
-# 4. Push the commit and the tag to GitHub
-git push origin main
-git push origin v$(node -p "require('./package.json').version")
-
-# 5. Edit the GitHub Release notes for the tag (optional but recommended)
-gh release create v$(node -p "require('./package.json').version") --generate-notes
-```
-
-After publishing, update your local install:
+The npm package is the canonical install. For local iteration against your checkout, use
+pi's path install:
 
 ```bash
-pi remove pi-shift-router
-pi install npm:pi-shift-router
+pi remove pi-shift-router          # avoid a duplicate plugin
+pi install .                       # from the repo root; or pi install <path-to-repo>
 ```
+
+After changing `src/`, rebuild and restart pi — extensions load at startup:
+
+```bash
+npm run build
+```
+
+Confirm that the runtime actually loads this checkout: the startup banner
+`[ShiftRouter] vX.Y.Z loaded` must show the version in this `package.json`, and
+`~/.pi/agent/settings.json` → `packages` should hold the repo path, not `npm:pi-shift-router`.
+If the `packages` entry says `npm:pi-shift-router`, your changes are not running in pi at
+all. `pi list` is the quick check.
+
+## Commit and PR conventions
+
+- Branch names: `feat/…`, `fix/…`, `docs/…`, `chore/…`, `chore/release-vX.Y.Z`,
+  `hotfix/vX.Y.Z`.
+- Subjects use a module prefix: `feat:`, `fix:`, `refactor:`, `docs:`, `test:`, `chore:`.
+- One concern per commit. A feature, a behaviour change, a migration fix and its docs are
+  separate commits if a reviewer can read them separately. Fixups inside one concern are
+  amended, not piled on.
+- One logical change per PR. Link the issue — `Closes #N` / `Refs #N` — and say what
+  changed, why, and how you tested it. Note any breaking change or follow-up work.
+- Behaviour changes start in `SPEC.md`. If the change touches philosophy, architecture or
+  a user-facing contract, update the spec first.
+
+## Before you open a PR
+
+- [ ] The local gates above pass, in order.
+- [ ] CI is green (`gh pr checks`).
+- [ ] The docs the change touches are updated: README / README.zh-CN / docs/CONFIG(.zh-CN) /
+      docs/MODELS(.zh-CN) / docs/TROUBLESHOOTING(.zh-CN) / SPEC / CHANGELOG.
+- [ ] The README head metadata (`latest`, `last-updated`) is updated if this is a release change.
+- [ ] You ran the built tree in a real pi session after `npm run build`.
+
+## License and sign-off
+
+Contributions are licensed under the [MIT license](LICENSE). Add a `Signed-off-by:` line
+to your commits with `git commit -s`. By signing off you confirm you wrote the change or
+have the right to submit it under this license — the
+[Developer Certificate of Origin](https://developercertificate.org/).
+
+## Releasing (maintainers)
+
+A release is a PR plus a GitHub Release. Do not `npm publish` from a laptop, and do not
+push to `main` directly — branch protection requires a PR.
+
+1. Branch from an up-to-date `main` after the feature PR has merged:
+   `git checkout main && git pull origin main && git checkout -b chore/release-vX.Y.Z`.
+2. Bump `package.json` (`npm version patch --no-git-tag-version`, or edit it by hand). The
+   new version is the next one above the published npm version.
+3. Add the CHANGELOG top entry (`## [X.Y.Z] - YYYY-MM-DD — <summary>`) and update the head
+   metadata in both READMEs: `latest: vX.Y.Z`, `last-updated: YYYY-MM`.
+4. Run the local gates, open the PR, and wait for review and a green CI.
+5. After the merge, tag the merge commit and create a GitHub Release for it:
+
+   ```bash
+   git tag -a vX.Y.Z -m "vX.Y.Z — <summary>" && git push origin vX.Y.Z
+   gh release create vX.Y.Z --notes-file <(sed -n '/^## \[X.Y.Z\]/,/^## \[/p' CHANGELOG.md)
+   ```
+
+   Publishing the Release triggers `.github/workflows/publish.yml`: `npm publish --access
+   public --provenance` through npm Trusted Publishing (OIDC). There is no `NPM_TOKEN`
+   and no OTP.
+
+6. Verify: `npm view pi-shift-router version --registry=https://registry.npmjs.org/`
+   reports the new version.

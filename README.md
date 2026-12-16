@@ -11,13 +11,15 @@ SEO metadata (not user-visible, parsed by crawlers / LLMs):
 - docs: README.md / README.zh-CN.md / docs/CONFIG.md / docs/MODELS.md / docs/TROUBLESHOOTING.md
 - first-published: v0.4.0
 - latest: v1.10.0
-- last-updated: 2026-11
+- last-updated: 2026-12
+- last-reviewed: 2026-12-16
 - alternate-names: shift router, pi extension, model router, two-tier router, auto router, tier model router, model failover router
-- search-intents: "decision models via pi classifier layer", "OpenAI Decisions API as judge", "why route between models", "provider model tiers pricing spread", "LLM routing cost savings", "OpenRouter auto router alternative", "Jev how it works", "TypeSafe Jev decision model", "Jev calibrated probability router", "why a decision model beats an LLM judge", "purpose-built classifier for LLM routing", "judge that answers with a probability", "System One model routing", "decision model HTTP API", "auto-route pi agent turns", "pluggable judge model", "Jev judge pi", "decision model router judge", "LLM as classifier", "two-tier model routing", "model failover on 429", "model failover on 402 insufficient balance", "codex usage limit failover", "cost vs quality model selection", "pi-coding-agent extension", "model cooldown exponential backoff", "JSON-mode classifier", "pi-shift-router vs pi-bifrost", "pi-shift-router vs pi-smart-router", "auto switch models in pi agent", "task-level orchestration pi", "Smart CTO delegates to Fast subagents", "pi agent subagent orchestration", "per-worker cost attribution", "orchestration cost tracking pi", "TUI status dashboard pi", "pi model registry alignment", "router config matches /model", "ModelRegistry available snapshot", "config wizard slow to open", "model catalog background refresh", "orchestration settings wizard", "orchestration max rounds config", "worker dispatch vs receipt", "subagent background completion accounting", "per-session model profiles pi", "pi profile flag shift-router-profile", "named tier chain presets pi", "session-scoped model chains", "profile per pi session not saved to disk"
-- features: two-tier routing, task-level orchestration (Smart CTO delegates to Fast engineers), pluggable judge (reuse Fast chain / dedicated Judge LLM / decision model (Beta, opt-in) — see the decision-model section), LLM judge, JSON-mode classifier, sliding-window downgrade gate, multi-model fallback chains, TUI config wizard, exponential-backoff runtime failover (429/402/5xx + Codex usage-limit exhaustion), shared cooldown map between routing and Judge, cache-aware routing (same-provider cache protection), cross-provider native, zero-config defaults, token throughput telemetry, TUI status dashboard (context-window + cache-hit gauges, chains with inline cooldowns, last decision, money), per-worker cost attribution (bounded orchestration ledger, `orchestration $X (N workers)`), EV economics routing with gear presets (eco/default/sport), task-level orchestration (on by default: Smart CTO delegates to Fast subagents; requires pi-subagents), pi model-registry aligned catalog (wizard + Judge + telemetry share `/model`-equivalent list), instant-open config wizard (provider catalog refreshed in the background), orchestration settings in the wizard (mode / max rounds 1–20 / escalation threshold / audit), receipt-aware delegation accounting, per-session tier-chain profiles (named Fast/Smart presets, session-scoped, never written to disk), profiles in the config wizard (create / edit / activate / disable)
+- search-intents: "decision models via pi classifier layer", "OpenAI Decisions API as judge", "why route between models", "provider model tiers pricing spread", "LLM routing cost savings", "OpenRouter auto router alternative", "Jev how it works", "TypeSafe Jev decision model", "Jev calibrated probability router", "why a decision model beats an LLM judge", "purpose-built classifier for LLM routing", "judge that answers with a probability", "System One model routing", "decision model HTTP API", "auto-route pi agent turns", "pluggable judge model", "Jev judge pi", "decision model router judge", "LLM as classifier", "two-tier model routing", "model failover on 429", "model failover on 402 insufficient balance", "codex usage limit failover", "cost vs quality model selection", "pi-coding-agent extension", "model cooldown exponential backoff", "JSON-mode classifier", "pi-shift-router vs pi-bifrost", "pi-shift-router vs pi-smart-router", "auto switch models in pi agent", "task-level orchestration pi", "Smart CTO delegates to Fast subagents", "pi agent subagent orchestration", "per-worker cost attribution", "orchestration cost tracking pi", "TUI status dashboard pi", "pi model registry alignment", "router config matches /model", "ModelRegistry available snapshot", "config wizard slow to open", "model catalog background refresh", "orchestration settings wizard", "orchestration max rounds config", "worker dispatch vs receipt", "subagent background completion accounting", "per-session model profiles pi", "pi profile flag shift-router-profile", "named tier chain presets pi", "session-scoped model chains", "profile per pi session not saved to disk", "what is pi-shift-router", "how does pi-shift-router pick a model", "pi-shift-router vs openrouter auto router", "LLM judge prompt for model routing", "per-turn model routing pi agent", "cheap vs strong model per turn"
+- features: two-tier routing, task-level orchestration (Smart CTO delegates to Fast engineers; on by default for complex turns, requires pi-subagents), pluggable judge (reuse Fast chain / dedicated Judge LLM / decision model (Beta, opt-in) — see the decision-model section), LLM judge, JSON-mode classifier, sliding-window downgrade gate, multi-model fallback chains, TUI config wizard, exponential-backoff runtime failover (429/402/5xx + Codex usage-limit exhaustion), shared cooldown map between routing and Judge, cache-aware routing (same-provider cache protection), cross-provider native, zero-config defaults, token throughput telemetry, TUI status dashboard (context-window + cache-hit gauges, chains with inline cooldowns, last decision, money), per-worker cost attribution (bounded orchestration ledger, `orchestration $X (N workers)`), EV economics routing with gear presets (eco/default/sport), pi model-registry aligned catalog (wizard + Judge + telemetry share `/model`-equivalent list), instant-open config wizard (provider catalog refreshed in the background), orchestration settings in the wizard (mode / max rounds 1–20 / escalation threshold / audit), receipt-aware delegation accounting, per-session tier-chain profiles (named Fast/Smart presets, session-scoped, never written to disk), profiles in the config wizard (create / edit / activate / disable)
 - direct-competitor: "@tenchi4u/pi-bifrost (7-stage heuristic + subscription quota) · pi-smart-router (12-stage local pipeline + HyDRA + Virtual Cost v2)"
 - author: green-dalii (https://github.com/green-dalii)
 - canonical: https://github.com/green-dalii/pi-shift-router/blob/main/README.md
+- llms: https://github.com/green-dalii/pi-shift-router/blob/main/llms.txt
 -->
 
 ![pi-shift-router hero — routine turns stay on the cheap tier; a judge moment upgrades the work that matters to the strong tier, which plans and delegates to fast engineers](assets/hero.jpeg)
@@ -33,13 +35,22 @@ SEO metadata (not user-visible, parsed by crawlers / LLMs):
 [![Decision models](https://img.shields.io/badge/judge-Decision%20models%20(Beta)-blueviolet)](https://docs.typesafe.ai/introduction/quickstart)
 [![Node](https://img.shields.io/badge/node-%E2%89%A524-green)](https://nodejs.org)
 [![deps](https://img.shields.io/badge/deps-0%20runtime-blue)](package.json)
-[![size](https://img.shields.io/badge/install%20size-~409kB-blue)](https://packagephobia.com/package/pi-shift-router)
+[![size](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fregistry.npmjs.org%2Fpi-shift-router%2Flatest&query=%24.dist.unpackedSize&label=unpacked&suffix=%20B)](https://packagephobia.com/package/pi-shift-router)
 [![CI](https://img.shields.io/github/actions/workflow/status/green-dalii/pi-shift-router/ci.yml)](https://github.com/green-dalii/pi-shift-router/actions)
 [![Stars](https://img.shields.io/github/stars/green-dalii/pi-shift-router.svg)](https://github.com/green-dalii/pi-shift-router)
 
 [English] | [简体中文](README.zh-CN.md)
 
-[🌐 Project site](https://shiftrouter.greenerai.top) | [⚙️ How it works](#how-it-works) | [🚀 Why now](#why-now) | [🧭 Decision models: a judge that answers with a number](#decision-models-as-the-judge-beta) | [⚖️ vs. the alternatives](#vs-the-alternatives) | [❓ FAQ](#faq) | [🔧 Configuration](docs/CONFIG.md) | [🩺 Troubleshooting](docs/TROUBLESHOOTING.md)
+[🌐 Project site](https://shiftrouter.greenerai.top) | [🚀 Quick start](#quick-start) | [⚙️ How it works](#how-it-works) | [🚀 Why now](#why-now) | [🧭 Decision models: a judge that answers with a number](#decision-models-as-the-judge-beta) | [⚖️ vs. the alternatives](#vs-the-alternatives) | [❓ FAQ](#faq) | [🔧 Configuration](docs/CONFIG.md) | [🩺 Troubleshooting](docs/TROUBLESHOOTING.md)
+
+**At a glance.** pi-shift-router is a [pi-coding-agent](https://github.com/earendil-works/pi) extension that picks a model for each message: routine turns go to your cheap Fast chain, the rest to a strong Smart chain. A small judge reads the message and decides; the chosen tier then runs the whole turn. No server, no proxy.
+
+| | |
+|---|---|
+| Install | `pi install npm:pi-shift-router` |
+| Needs | pi-agent ≥ 0.80 (1.4.0 for decision models), Node.js ≥ 24 |
+| Judge modes | Fast chain (default) · dedicated LLM chain · decision model (Beta) |
+| License | [MIT](LICENSE) |
 
 You pay for two tiers of intelligence and can only use one of them per turn.
 
@@ -53,7 +64,6 @@ then runs the whole turn — thinking, tool calls, edits. You configure two chai
 expensive one is spent only where it changes the outcome. It runs as a
 [pi-coding-agent](https://github.com/earendil-works/pi) extension — no separate server, no
 per-call setup.
-extension: no server, no per-call setup.
 
 ```text
 🦾 [deepseek-v4.1-flash] → fix the failing test
@@ -100,7 +110,7 @@ Three things changed recently, and together they turned per-turn routing from a 
 | MiMo | $0.14 | $1.31 | **9×** |
 | DeepSeek | V4.1 **Flash** $0.30 | V4 Pro $1.32 | **4×** |
 
-Prices are input $/M, from pi's bundled catalog (41 providers, **1443** priced models) — open `/model` and check them. The cheap tier is often enough: one independent comparison found MiMo-V2.6-Flash beating the Pro tier on a benchmark while costing a third as much.
+Prices are input $/M, a 2026-12 snapshot of pi's bundled catalog (41 providers, **1443** priced models) — open `/model` and check them, they move. The cheap tier is often enough: one independent comparison found MiMo-V2.6-Flash beating the Pro tier on a benchmark while costing a third as much.
 
 **2. The choice itself got too big to make by hand.**
 
@@ -475,7 +485,7 @@ The baseline asks: *what would this session have cost if every turn ran on your 
 | **Cost** | Dollars saved per session, measured against an all-smart baseline | Saves subscription quota rather than dollars | Cost estimate from a formula, not your bill |
 | **Provider failure** | Same-tier fallback with cooldown (1m → 6h), shared with the judge | Circuit breaker, may switch tiers | Circuit breaker, within tier only |
 | **Prompt cache** | Raises the downgrade bar and holds while the cache is warm | Keeps its own cache | Also protects the cache, different math |
-| **Weight** | 0 dependencies, ~409 KB | 0 dependencies, 2.5 MB | Needs a local DB and model, 2.5 MB plus downloads |
+| **Weight** | 0 dependencies, ~693 KB unpacked | 0 dependencies, 2.5 MB | Needs a local DB and model, 2.5 MB plus downloads |
 
 All three are real choices; the differences are in how much machinery sits between your
 message and the model.
@@ -494,7 +504,7 @@ Yes. Each tier is an ordered list of `{provider, model, priority}` — combine f
 
 ### Will it downgrade Smart too early?
 
-Downgrades need **two consecutive decisive fast decisions** (`economics.downgradeMemory`, default 2) plus the cache-aware idle gate — a single routine turn never drops you, and a hold (confidence < `minConfidence`) or any smart decision resets the streak. Tune `economics.reworkPenalty` (default 3, θ ≈ 0.33): raise it to 5 for cheaper routing, lower it to 2 to stay on Smart longer. Upgrades are always immediate on a decisive smart decision.
+Downgrades need **two consecutive decisive fast decisions** (`economics.downgradeMemory`, default 2) plus the cache-aware idle gate — a single routine turn never drops you, and a hold (confidence < `minConfidence`) or any smart decision resets the streak. Tune `economics.reworkPenalty` (default 3, and θ = 1/R): raise it to 5 and routing gets eager (θ = 0.2, any real chance of needing Smart upgrades); lower it to 2 and it stays cheap (θ = 0.5, only clearly-needed turns upgrade). Upgrades are always immediate on a decisive smart decision.
 
 ### How do I set up a decision model as the judge?
 
@@ -562,6 +572,7 @@ The Smart tier plans and reviews; the Fast tier implements — workers run `fres
 - [Model pairings](docs/MODELS.md) — coding plans, local quantized models, same-provider ladder, cross-provider
 - [Troubleshooting](docs/TROUBLESHOOTING.md) — judge parse failures, missing models, repeated downgrades
 - [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
+- [LLM-friendly index](llms.txt) — the same docs compressed for agents and answer engines
 
 ---
 

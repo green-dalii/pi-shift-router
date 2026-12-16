@@ -1,12 +1,14 @@
 # Configuration & Tuning Reference
 
+> Applies to pi-shift-router v1.10.0 · Last reviewed 2026-12 · [简体中文](CONFIG.zh-CN.md)
+>
 > The recommended way to configure is the TUI wizard (`/router config`) — you normally won't need to touch JSON. This page is for scripting, sharing config across machines, or pinning config to a project repo.
 
 ## Config file locations
 
 ```text
-~/.pi/agent/pi-shift-router.json         (user scope — wins by default)
-<cwd>/.pi/pi-shift-router.json           (project scope — wins on conflict)
+~/.pi/agent/pi-shift-router.json         (user scope — the base layer)
+<cwd>/.pi/pi-shift-router.json           (project scope — overrides the user layer on conflict)
 ```
 
 ## Configurable from the TUI (`/router config`)
@@ -14,14 +16,23 @@
 - Master on/off (`/router on` / `/router off`)
 - Per-tier model chain — add / remove / reorder (`a`, `x`, `J`/`K`, `d` to save, `Esc` to cancel)
 - Save scope: user or project
+- Judge mode and judge chain (`🧭 Judge`): reuse the Fast chain, a dedicated LLM chain, or a decision model
+- Orchestration (`🪄 Orchestration`): mode, max rounds, escalation threshold, audit
+- Profiles (`📋 Profiles`): create, edit, activate for this session, delete
+- Cache-aware routing (`🔒`) and the UX toggles (`🎨 UX settings`)
 
 ## JSON-only settings (advanced, not in the TUI)
 
-- `routing.judgeTimeout`, `routing.window.minConfidence`, `routing.economics.reworkPenalty`
-- `routing.judge.mode` / `routing.judge.models` (Judge LLM chain or a decision model — see below)
-- `ux.quietMode`, `ux.routerLogVerbose` (verbose writes to `~/.pi/agent/logs/shift-router.log`)
+- `routing.judgeTimeout`, `routing.window.size`, `routing.window.minConfidence`
+- `routing.economics.reworkPenalty`, `routing.economics.downgradeMemory` (the named presets are `/router eco|default|sport`)
+- `routing.cacheAware.sameFamilyPenalty`, `routing.cacheAware.idleBoundaryMs`
+- `orchestration.requireSmartModel`, `orchestration.audit.timeoutMs`
+- `routing.mode` — read by the status panel only; it does not turn routing off (`/router off` does)
+- Legacy knobs: `routing.window.threshold`, `routing.cacheAware.sameFamilyThreshold` (see the migration notes below)
 
-After hand-editing, re-run `/router config` once to reload, or restart pi.
+After hand-editing, **restart pi**. A running session keeps its in-memory config, and
+`/router config` opens from that snapshot — saving the wizard would write the old values
+back over your edit.
 
 The wizard re-reads `~/.pi/agent/models.json` and `auth.json` the moment it opens (~1 ms) and repairs the provider catalog **in the background**: pi's availability check is a network pass (0.19–4.3 s per provider, run concurrently), so it never holds the menu. If a model you just added is still missing, pick `🔄 Model catalog — refresh now` in the wizard and wait for the notification, or restart pi.
 
@@ -40,8 +51,11 @@ pi-shift-router.json
 │   │       └── priority       integer  1 = primary, 2 = first fallback, …
 │   └── smart                  same shape as fast
 ├── routing
-│   ├── mode                   "auto" | "manual"; default "auto"
+│   ├── mode                   "auto" | "manual" | "off"; default "auto" (status-panel label only)
 │   ├── judgeTimeout           ms; default 5000
+│   ├── judge
+│   │   ├── mode               "fast-chain" | "custom" | "decision"; default "fast-chain"
+│   │   └── models[]           judge chain for custom / decision (same shape as a tier chain)
 │   ├── window
 │   │   ├── size               decision-history cap; default 5
 │   │   ├── threshold          LEGACY explicit θ override (raw pSmart bar); prefer economics
@@ -68,42 +82,58 @@ pi-shift-router.json
     ├── mode                   "auto" | "off"; default auto (opt-out via /router orchestrate off)
     ├── maxRounds              delegate→review rounds cap; default 6 (1–20)
     ├── escalationThreshold    worker fails ≥N → Smart takes over; default 2
-    └── requireSmartModel      skip orchestration if Smart model unresolvable; default true
+    ├── requireSmartModel      skip orchestration if Smart model unresolvable; default true
+    └── audit
+        ├── enabled            post-turn acceptance audit (delegated turns only); default true
+        └── timeoutMs          audit LLM call timeout; default 5000
 ```
 
 **Minimal working config** (one model per tier, everything else default):
 
-```text
-enabled:  true
-tiers:
-  fast:   [{ provider: openai, model: gpt-5.6-luna }]
-  smart:  [{ provider: openai, model: gpt-5.6-sol }]
+```json
+{
+  "enabled": true,
+  "tiers": {
+    "fast": [{ "provider": "openai", "model": "gpt-5.6-luna" }],
+    "smart": [{ "provider": "openai", "model": "gpt-5.6-sol" }]
+  }
+}
 ```
 
 **Multi-provider with per-tier fallback chains** (typical production setup):
 
-```text
-enabled:  true
-tiers:
-  fast:
-    - { provider: deepseek,   model: deepseek-v4.1-flash, priority: 1 }
-    - { provider: z.ai,       model: glm-5.3-flash,           priority: 2 }
-    - { provider: xai,        model: grok-4.5-fast,     priority: 3 }
-  smart:
-    - { provider: anthropic,  model: claude-opus-5,     priority: 1 }
-    - { provider: openai,     model: gpt-5.6-sol,       priority: 2 }
-    - { provider: moonshotai, model: kimi-k3,           priority: 3 }
+```json
+{
+  "enabled": true,
+  "tiers": {
+    "fast": [
+      { "provider": "deepseek", "model": "deepseek-v4.1-flash", "priority": 1 },
+      { "provider": "z.ai", "model": "glm-5.3-flash", "priority": 2 },
+      { "provider": "xai", "model": "grok-4.5-fast", "priority": 3 }
+    ],
+    "smart": [
+      { "provider": "anthropic", "model": "claude-opus-5", "priority": 1 },
+      { "provider": "openai", "model": "gpt-5.6-sol", "priority": 2 },
+      { "provider": "moonshotai", "model": "kimi-k3", "priority": 3 }
+    ]
+  }
+}
 ```
 
 **Per-session profiles** (SPEC §9.6) — the same chains, named, selectable per session:
 
-```text
-profiles:
-  review-heavy:
-    fast:  [ { provider: anthropic, model: claude-haiku-4-5, priority: 1 } ]
-    smart: [ { provider: anthropic, model: claude-opus-4-1,  priority: 1 } ]
-  cheap-local:
-    fast:  [ { provider: ollama,    model: qwen3-coder,     priority: 1 } ]
+```json
+{
+  "profiles": {
+    "review-heavy": {
+      "fast": [{ "provider": "anthropic", "model": "claude-haiku-4-5", "priority": 1 }],
+      "smart": [{ "provider": "anthropic", "model": "claude-opus-4-1", "priority": 1 }]
+    },
+    "cheap-local": {
+      "fast": [{ "provider": "ollama", "model": "qwen3-coder", "priority": 1 }]
+    }
+  }
+}
 ```
 
 Select one for the session you are in:
@@ -122,7 +152,7 @@ pi --shift-router-profile=review-heavy      # at launch
 /router profile                              # list profiles + the active one
 ```
 
-You do not have to hand-write that YAML: `/router config` → **📋 Profiles** lists your
+You do not have to hand-write that JSON: `/router config` → **📋 Profiles** lists your
 presets. Open one and its own menu has everything about it: "📋 Activate for this
 session" (which becomes "⛔ Disable" once it is active), the Fast/Smart chain editors,
 and "🚫 Delete this profile". A new profile starts from your current chains. The active
@@ -160,7 +190,8 @@ chains.
 | `routing.judge.models` | `[]` | Model chain used by `custom` / `decision` (priority order, same shape as a tier chain). In `decision` mode a ref is matched against pi's classifier catalog first; a ref that only exists in `models.json` uses the legacy transport. Ignored by `fast-chain`. |
 | `routing.window.size` | `5` | Decision-history cap (window entries kept for display + streak analysis). |
 | `routing.window.minConfidence` | `0.5` | Judge confidence below this = no signal (hold: never switch, breaks a fast streak). |
-| `routing.economics.mode` | *(unset)* | Named gear preset from `/router mode` — `eco` (R=2, θ=0.5, cheaper: only clearly-needed turns run smart), `default` (R=3, θ≈0.33), `sport` (R=5, θ=0.2, eager: any real chance escalates). Higher R → lower θ → more eager Smart (θ = 1/R). When present it is **authoritative** over `reworkPenalty`; clear it (or edit the file) to go back to a manual R. A legacy `window.threshold` (non-default value only) still wins over both. |
+| `routing.window.threshold` | legacy | Pre-v1.4.0 θ override. The old default `0.6` is dead; any other value is honored as a raw θ and overrides `economics.mode`. Leave it alone unless you are migrating. |
+| `routing.economics.mode` | *(unset)* | Named gear preset (`/router eco`, `/router default`, `/router sport`) — `eco` (R=2, θ=0.5, cheaper: only clearly-needed turns run smart), `default` (R=3, θ≈0.33), `sport` (R=5, θ=0.2, eager: any real chance escalates). Higher R → lower θ → more eager Smart (θ = 1/R). When present it is **authoritative** over `reworkPenalty`; clear it (or edit the file) to go back to a manual R. A legacy `window.threshold` (non-default value only) still wins over both. |
 | `routing.economics.reworkPenalty` | `3` | Wrong-downgrade cost in price-deltas. θ = 1/R: the expected-cost smart bar (SPEC §2.3). Ignored while `economics.mode` is set. |
 | `routing.economics.downgradeMemory` | `2` | Consecutive decisive fast decisions required to downgrade smart → fast. |
 | `routing.cacheAware.enabled` | `true` | When fast & smart share a provider, divide θ by `sameFamilyPenalty` and suppress mid-session switches while the prompt cache is warm (SPEC §9.2). Off for cross-family setups (no shared cache). |
@@ -172,7 +203,7 @@ chains.
 | `orchestration.maxRounds` | `6` | Hard cap on **rounds** per task, where one round is a worker plus the review that inspects it (a `reviewer` does not open its own round); 1–20. The loop stops when this is hit regardless of what the Smart agent wants. Editable in the wizard: `/router config → 🪄 Orchestration`. A config still carrying the v1.0.0 default `3` is raised to `6` on load (logged once); any other value is left alone. |
 | `orchestration.escalationThreshold` | `2` | A worker failing ≥N times on a phase → Smart takes over that phase itself. 1–6, editable in the wizard. |
 | `orchestration.requireSmartModel` | `true` | When true and the Smart tier model can't be resolved, orchestration is skipped and the turn runs as today's smart-tier run (no crash). |
-| `orchestration.audit.enabled` | `true` | Run the post-turn acceptance audit (safety-net review) after every orchestrated turn **that actually delegated to workers (`spawned ≥ 1`)**. Deterministic checks (workers all returned; CTO summary; cap flag) always run on delegated turns; when `true` an LLM pass on the fast tier verifies the CTO's acceptance claim is grounded in the worker results. Self-executed turns (`spawned = 0`) are exempt — no violations, no warnings, marked `self-executed` in `/router status`. Never blocks the turn — findings surface via `console.warn` + toast and `/router status` → `Last audit`. |
+| `orchestration.audit.enabled` | `true` | Run the post-turn acceptance audit (safety-net review) after every orchestrated turn **that actually delegated to workers (`spawned ≥ 1`)**. Deterministic checks (workers all returned; CTO summary; cap flag) always run on delegated turns; when `true` an LLM pass on the fast tier verifies the CTO's acceptance claim is grounded in the worker results. Self-executed turns (`spawned = 0`) are exempt — no violations, no warnings, marked `self-executed` in `/router status`. Never blocks the turn — findings go to the router log file plus a toast, and to `/router status` → `audit:`. |
 | `orchestration.audit.timeoutMs` | `5000` | Max time for the audit LLM call (best-effort; a failure degrades to a warn, never a crash). |
 
 ## Tuning guide
@@ -184,7 +215,7 @@ Every knob is a trade-off. Pick by workload:
 | Lots of routine work (CRUD, tests, docs); little architecture | `reworkPenalty: 2`, `minConfidence: 0.6` | Conservative (θ=0.5): only clearly-needed turns run smart |
 | Heavy architecture / planning / code review | `reworkPenalty: 5`, `minConfidence: 0.4` | Eager (θ=0.2): any real chance of needing Smart escalates — wrong downgrades cost more than the saved delta |
 | Mixed — 20 fast turns then a planning burst | Defaults (`reworkPenalty: 3`, `minConfidence: 0.5`) | Balanced (θ≈0.33); borderline verdicts lean smart |
-| Judge tends to over-confident (most votes ≥0.9) | `minConfidence: 0.7` | Strip the over-confident votes |
+| Judge's confident calls are often wrong | Raise `minConfidence` (try `0.7`) | Below the floor a verdict is a hold, so the router stays put instead of acting on it |
 | Judge tends to uncertain (many 0.3–0.6 votes) | `minConfidence: 0.3` | Fewer holds — more decisions follow the judge |
 | Primary fast model keeps 429'ing | Add a second provider as `tiers.fast.models[1]` | v0.6.0 runtime failover picks it up |
 | Heavy streaming / long agent runs | Watch `/router status` tokens/sec | See per-turn throughput |
@@ -201,7 +232,7 @@ Every knob is a trade-off. Pick by workload:
 
 **Old configs need no migration.** A pre-v1.7.0 config has no `routing.judge` at all, and the default is `fast-chain` — identical behaviour to before. Two other shapes are handled: a `judge.models` list without a `mode` is migrated to `custom` (otherwise the merged default would silently ignore it), and an unknown/typo'd `mode` degrades to `fast-chain` rather than breaking routing. The wizard displays the normalized mode, so the menu always matches what the router does.
 
-**Decision mode needs its own timeout.** Measured against `api.typesafe.ai` (2026-09-18): **1.4–6.6 s** (median ~5 s), and a 5× smaller payload is no faster — the wait is provider-side compute, not payload or integration overhead. The router applies a **per-protocol floor** without rewriting your config: 15 000 ms for System One, 8 000 ms for OpenAI Decisions (which answers in the hundreds of milliseconds). `/router config` also raises this value to 15 000 ms if yours is lower and says so. Below the floor, most decision calls abort on timeout and the router silently holds every turn.
+**Decision mode needs its own timeout.** Measured against `api.typesafe.ai` (2026-09-18): **1.4–6.6 s** (median ~5 s), and a 5× smaller payload is no faster — the wait is provider-side compute, not payload or integration overhead. The router applies a **per-protocol floor** without rewriting your config: 15,000 ms for System One, 8,000 ms for OpenAI Decisions (which answers in the hundreds of milliseconds). `/router config` also raises this value to 15,000 ms if yours is lower and says so. Below the floor, most decision calls abort on timeout and the router silently holds every turn.
 
 **`routing.judge`** — the Judge runs in one of three modes (wizard: `/router config` → 🧭 Judge):
 
@@ -233,7 +264,7 @@ Note: switching to a decision model changes the *distribution* of confidence val
 **`routing.cacheAware`** — cache-aware routing (SPEC §9.2). Prompt caches belong to a model: switching tiers mid-session forfeits the warm cache (cache reads bill 0.1x–0.5x of base input), so routing to a cheaper model can cost more, not less. When `enabled: true` **and** fast & smart share a provider family (auto-detected):
 - effective θ is divided by `sameFamilyPenalty` (default 1.5) — fewer fast decisions → fewer mid-session downgrades, and
 - downgrades are suppressed within `idleBoundaryMs` (default 5 min) of the last message — the cache is warm; they only fire after the idle gap long enough that the cache has already expired.
-Upgrades (fast → smart) are never affected. Cross-family setups are untouched. Toggle with `/router config → 🧠 Cache-aware routing`.
+Upgrades (fast → smart) are never affected. Cross-family setups are untouched. Toggle with `/router config → 🔒 Cache-aware routing`.
 
 **`tiers.<tier>.models[]`** — ordered by priority. First is primary; rest are runtime fallbacks (v0.6.0). Put the cheapest healthy model first.
 
@@ -248,33 +279,48 @@ Upgrades (fast → smart) are never affected. Cross-family setups are untouched.
 > control. (v1.2.0+; documented as the explicit contract.)
 
 ```text
-pi-shift-router — Mode: AUTO ✅
-Current: [🦾 deepseek-v4.1-flash]
+pi-shift-router v1.10.0 — routing ON (auto)
 
-Tiers:
-  🦾 Fast — MiniMax-M3, meta/muse-spark-1.2-contributor, deepseek-v4.1-flash, ...
-  🧠 Smart — deepseek-v4.1-flash, meta/muse-spark-1.2-contributor
+Now: 🦾 deepseek-v4.1-flash
+  Context  ▓▓▓▓░░░░░░  42% · 84k / 200k
+  Cache hit 71%  (14,300 of 20,100 prompt tokens from cache)
+Last: judge fast (conf 0.91) → · stay — "routine fix"
 
-Session:
-  Turns: 12   Upgrades: ↑2   Downgrades: ↓1
-  Manual override: ✗
-  Orchestration: 🪄 auto (idle)
-  Last audit: ✓ clean (self-executed)
-  Cache-aware: 🎯 same-family (θ ÷ 1.5, warm-cache guarded)
-  Economics: 🚗 mode default  R=3 (θ=0.33 → 0.22 eff (same-family ÷1.5))  downgrade streak ≥ 2 fast
-  Cooldowns: none
+Money · this session
+  saved   $2.742 of $3.210  (85%)  vs all-smart: opencode-go/deepseek-v4.1-flash
+  spent   $0.465  fast ▓░░░░░░░░░ 10% · smart ▓▓▓▓▓▓▓▓░░ 90%
+  speed   42 tok/s (avg 38) · 1.2k tokens
 
-Stats:
-  ...
+Chains (priority ↓ · price per Mtok in)
+🦾 Fast
+     1  deepseek/deepseek-v4.1-flash  $0.30/M ← live
+     2  zai/glm-5.3-flash  $0.15/M
+🧠 Smart
+     1  anthropic/claude-opus-5  $5.00/M ← live
 
-Detail:
-  Window: [f, f, s]  (3 entries)
-  Counts: S=1 F=2
+Health
+  profile 📋 none (using the configured chains)
+  judge 🧭 deepseek/deepseek-v4.1-flash · cooldowns: 0
+  recent turns  ●●●●●   ● smart · ● fast
+  orchestration: 🪄 auto, idle · audit: —
 
-Config: /…/.pi/pi-shift-router.json
+How routing decides
+  Gear: default — a turn goes to Smart when the judge is at least 33% confident; back to Fast after 2 straight fast turns.
+  Other gears: /router eco (save more · bar 50%) · /router sport (smarter sooner · bar 20%)
+
+Config: project (/…/.pi/pi-shift-router.json) — user layer merged underneath
 ```
 
-- **`Economics`** — the money line: the active **mode** (`eco` / `default` / `sport` / `custom`), **R** (rework penalty), the base θ `1/R`, and — when Fast & Smart share a provider — the **effective θ** after the same-family cache divisor. Too many downgrades → lower R (`/router eco` or a higher R); too few → raise R (`/router sport`). A legacy `window.threshold` (non-default value) still active is flagged here.
-- **`Cache-aware`** — same-family setups divide θ by `sameFamilyPenalty` and suppress warm-cache downgrades; cross-family shows `—`.
-- **`Last audit`** — the most recent delegated-run acceptance audit. `(self-executed)` means the turn did the work itself and was exempt.
-- **`Cooldowns`** — models currently in exponential backoff after failover signatures, with retry ETA.
+- **Header** — the version and whether routing is ON or OFF, plus the `routing.mode` label. When a manual `/route-force` pin is active, `(manual override)` follows the model name.
+- **Now + gauges** — the model that will run the next turn, its context-window use, the session cache-hit rate, and the last verdict with the action it produced. A hold (`stay`) is a decision too: no switch, and the fast streak resets.
+- **`Money · this session`** — `saved` measures actual spend against an all-Smart baseline (your Smart tier's priority-1 model); `spent` splits it between tiers. The `orchestration` line appears only when delegated workers actually spent something.
+- **`Chains`** — tiers in priority order with input price per million tokens. `← live` marks the model a tier is using now; `⏳2m` marks a cooldown still running.
+- **`Health`** — the active profile, which model is judging, how many models are in cooldown, the recent verdict glyphs, and the orchestration state with the latest audit result (`audit: —` means no delegated turn has been audited yet).
+- **`How routing decides`** — the current gear in plain words: the confidence bar (θ as a percent), how many consecutive fast turns it takes to downgrade, and the other gears one command away.
+- **`Config`** — which layer is authoritative: `project`, `user`, or `defaults (no config file yet)`.
+
+## See also
+
+- [README](../README.md) — what the router does and how a turn is decided
+- [Model pairings](MODELS.md) — which models to put in each chain
+- [Troubleshooting](TROUBLESHOOTING.md) — when a setting does not do what this page says

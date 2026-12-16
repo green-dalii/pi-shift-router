@@ -1,5 +1,7 @@
 # Model Pairings
 
+> Applies to pi-shift-router v1.10.0 · Last reviewed 2026-12 · [简体中文](MODELS.zh-CN.md)
+
 > This page teaches **how to choose**, not **what to paste** — your provider setup is yours. The router reads pi's own model registry (`ctx.modelRegistry.getAvailable()`), so `/router config` shows exactly what `/model` shows, and only providers pi has configured auth for (auth.json, env vars, `models.json` commands, runtime login). When in doubt, look there.
 
 Model IDs go stale; tier names don't. Every major family uses one of these naming conventions, and once you know which word means "cheap" and which means "strong", you can read any provider's catalog at a glance.
@@ -10,7 +12,7 @@ Use this as a decoder ring. Tier names survive version bumps; specific model IDs
 
 | "Cheap" tier name | "Mid" tier name | "Strong" tier name | Family |
 |---|---|---|---|
-| **Haiku** / **Mini** / **Nano** | **Sonnet** / **Mini** | **Opus** / **Fable** | Anthropic |
+| **Haiku** / **Mini** / **Nano** | **Sonnet** | **Opus** / **Fable** | Anthropic |
 | **Luna** | **Terra** | **Sol** / **Astra** | OpenAI (codex/chat) |
 | **Flash-Lite** | **Flash** | **Pro** | Google Gemini |
 | **Plus** / **Turbo** | — | **Max** | Alibaba Qwen |
@@ -25,9 +27,9 @@ Quick mnemonic: anything called **Lite / Flash / Haiku / Luna / Fast / Mini / Na
 
 ## Two rules of thumb
 
-> **Fast tier**: pick the provider's own **Flash / Luna / Haiku / Mini** class. These have moved well past "good enough for daily coding" in 2026 — third-party benchmarks routinely find a Flash class beating the previous generation's flagship.
+> **Fast tier**: pick the provider's own **Flash / Luna / Haiku / Mini** class. These have moved well past "good enough for daily coding" in 2026 — in our experience a current Flash class often matches or beats the previous generation's flagship on daily coding.
 >
-> **Smart tier**: pick the provider's own **Opus / Sol / Max / Fable / Pro** class. Keep smart on a cloud model; local smart under ~128 GB of unified memory rarely beats a flat-fee subscription.
+> **Smart tier**: pick the provider's own **Opus / Sol / Max / Fable / Pro** class. Keep smart on a cloud model; in our experience local smart under ~128 GB of unified memory rarely beats a flat-fee subscription.
 
 ## Pattern 1 — Subscription coding plans (one key, many models)
 
@@ -42,7 +44,7 @@ A flat monthly fee buys access to a curated model set, exposed through an OpenAI
 | **OpenCode Go** | DeepSeek V4 Flash, Qwen 3.x Plus, MiMo V2.x | Grok 4.x, GPT 5.x Luna/Terra, Kimi K3, GLM-5.x-Flash, Qwen 3.x Max | $5 first month, then **$10/mo flat**; OpenAI-compatible |
 | **GitHub Copilot** | plan's available models | plan's frontier models | `api.githubcopilot.com`; read the ToS before wiring a router into it |
 
-The `smart` row is **frontier-class only** — lightweight plans (OpenCode Go) are listed when they actually expose a model strong enough for the job. **The router is happy with any plan that speaks an OpenAI-compatible API**; the requirements are a stable `baseUrl` and a valid `apiKey`.
+The `smart` row is **frontier-class only** — lightweight plans (OpenCode Go) are listed when they actually expose a model strong enough for the job. Plan prices and quotas above come from each provider's published docs and pi's catalog, were checked 2026-12, and change — verify with the provider before you buy. **The router is happy with any plan that speaks an OpenAI-compatible API**; a tier entry only names `provider` / `model` / `priority` (`ModelRef`). `baseUrl`, `apiKey` and the rest of the provider wiring come from pi's model registry — `auth.json`, environment variables, or `models.json` — not from the tier config.
 
 ## Pattern 2 — Pay-per-token gateways (mix providers without juggling keys)
 
@@ -89,11 +91,11 @@ When you want the strongest model in each tier regardless of who sells it. The d
 | Multilingual, Chinese-first | any Flash class | **Qwen Max** |
 | Europe / GDPR preference | DeepSeek Flash (via OpenRouter) | Mistral medium |
 
-The point isn't any specific row — it's that **routing across two tiers earns its keep precisely because the two rows can come from different providers**. That's also why we keep "smart" on a frontier model and "fast" on a cheap one: the cost asymmetry does the saving, the family asymmetry does the resilience.
+The point isn't any specific row — it's that **the two tiers can come from different providers**. That's also why we keep "smart" on a frontier model and "fast" on a cheap one: the cost asymmetry does the saving, the family asymmetry does the resilience.
 
 ## Local models by VRAM / unified memory
 
-Local `fast` is the sweet spot for this router: same model runs every turn, every penny you save compounds. Local `smart` is rarely worth it on hardware under 128 GB of unified memory.
+Local `fast` is the sweet spot for this router: same model runs every turn, every penny you save compounds. In our experience, local `smart` is rarely worth it on hardware under 128 GB of unified memory.
 
 > **Quantization is not optional.** Real local deployments run **q4-k-m / NVFP4 / MXFP4 / AWQ-int4 / 1–2 bit ternary**; fp16 is a benchmark artifact. The MoE `AxxB` suffix on a model name is **active parameters per token** (compute), not disk size — a q4 file stores every expert, so it scales with **total** parameters.
 
@@ -105,7 +107,7 @@ Local `fast` is the sweet spot for this router: same model runs every turn, ever
 
 Common runtimes that expose an OpenAI-compatible API the router can hit: **ollama** (`ollama run <flash-model>` → `:11434`), **LM Studio** (MLX + GGUF), **vLLM**, **llama.cpp / llama-server**, **exo**, **llamafile**. The router binds to none specifically.
 
-**The Judge also needs a JSON-mode endpoint.** Any modern Flash class (Qwen 3.5+, Gemma 4, MiMo V2.x) supports it; a local Judge adds ~0.5–2 s per turn. Recommended: local `fast` + cloud or local `smart` + Judge on whichever `smart` you trust most for the kind of work you do.
+**The Judge must be able to return JSON.** OpenAI-compatible endpoints get `response_format: { type: "json_object" }`; Anthropic endpoints use assistant prefill (`{`) because they have no native JSON mode. In the default `fast-chain` mode the Judge **is** the Fast chain, so your fast model does the judging. To judge with a strong cloud model instead, set `routing.judge.mode: "custom"` and list it under `routing.judge.models` (wizard: `🧭 Judge` → `🔬 Dedicated Judge LLM chain`). A local Judge adds ~0.5–2 s per turn. Recommended: local `fast` + cloud or local `smart`, with the Judge on whichever model you trust most for the kind of work you do — use `custom` if that's your smart model rather than the Fast chain.
 
 ## Decision models (judge only)
 
@@ -140,3 +142,9 @@ and θ was not tuned for the one you pick.
 - `pi` lists whatever your runtime can auth against. `pi remove pi-shift-router && pi install .` from this repo (in dev) or `pi install npm:pi-shift-router` (published) and then `/model` is the source of truth.
 - For the catalog itself, [models.dev](https://models.dev/) is a community aggregator; `curl -s https://models.dev/api.json | jq` shows the current keys.
 - For live pricing per model, the provider's pricing page is the source — and it's where the tier names live too, so you don't need a model ID to read a price list.
+
+## See also
+
+- [README](../README.md) — install, quick start, and the feature tour.
+- [Configuration & Tuning Reference](CONFIG.md) — judge modes, economics (θ / `reworkPenalty`), and every config key.
+- [Troubleshooting](TROUBLESHOOTING.md) — judge failures, missing models, and repeated downgrades.

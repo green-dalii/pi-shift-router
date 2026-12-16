@@ -1,0 +1,39 @@
+name: Feature request
+description: Propose a change or an addition.
+title: "[feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Lead with the problem. A useful request describes the work that is hard today, not only the solution you have in mind.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do, and where does the current router get in the way?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you would like to happen
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you have tried
+      description: Other extensions, configs, or workarounds — and why they fall short.
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Your tier setup, workload, or anything else that makes this request concrete.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues for the same request.
+          required: true

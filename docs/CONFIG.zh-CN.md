@@ -1,6 +1,6 @@
 # 配置参考 & 调参指南
 
-> 适用版本 pi-shift-router v1.10.0 · 最近校对 2026-12 · [English](CONFIG.md)
+> 适用版本 pi-shift-router v1.10.0 · 最近校对 2026-12-25 · [English](CONFIG.md)
 >
 > 推荐用 TUI 向导（`/router config`）配置，正常情况下不需要手写 JSON。本页供脚本化、跨机共享配置、固定到项目仓库时查阅。
 
@@ -93,8 +93,8 @@ pi-shift-router.json
 {
   "enabled": true,
   "tiers": {
-    "fast": [{ "provider": "openai", "model": "gpt-5.6-luna" }],
-    "smart": [{ "provider": "openai", "model": "gpt-5.6-sol" }]
+    "fast": [{ "provider": "openai", "model": "gpt-6-luna" }],
+    "smart": [{ "provider": "openai", "model": "gpt-6.2-sol" }]
   }
 }
 ```
@@ -106,14 +106,14 @@ pi-shift-router.json
   "enabled": true,
   "tiers": {
     "fast": [
-      { "provider": "deepseek", "model": "deepseek-v4.1-flash", "priority": 1 },
-      { "provider": "z.ai", "model": "glm-5.3-flash", "priority": 2 },
-      { "provider": "xai", "model": "grok-4.5-fast", "priority": 3 }
+      { "provider": "deepseek", "model": "deepseek-flash", "priority": 1 },
+      { "provider": "zai", "model": "glm-5.3-flash", "priority": 2 },
+      { "provider": "openai", "model": "gpt-6-luna", "priority": 3 }
     ],
     "smart": [
-      { "provider": "anthropic", "model": "claude-opus-5", "priority": 1 },
-      { "provider": "openai", "model": "gpt-5.6-sol", "priority": 2 },
-      { "provider": "moonshotai", "model": "kimi-k3", "priority": 3 }
+      { "provider": "anthropic", "model": "claude-opus-5-6", "priority": 1 },
+      { "provider": "openai", "model": "gpt-6.2-sol", "priority": 2 },
+      { "provider": "google", "model": "gemini-4-carbon", "priority": 3 }
     ]
   }
 }
@@ -125,11 +125,11 @@ pi-shift-router.json
 {
   "profiles": {
     "review-heavy": {
-      "fast": [{ "provider": "anthropic", "model": "claude-haiku-4-5", "priority": 1 }],
-      "smart": [{ "provider": "anthropic", "model": "claude-opus-4-1", "priority": 1 }]
+      "fast": [{ "provider": "anthropic", "model": "claude-haiku-5-5", "priority": 1 }],
+      "smart": [{ "provider": "anthropic", "model": "claude-opus-5-6", "priority": 1 }]
     },
     "cheap-local": {
-      "fast": [{ "provider": "ollama", "model": "qwen3-coder", "priority": 1 }]
+      "fast": [{ "provider": "ollama", "model": "qwen3.8:27b", "priority": 1 }]
     }
   }
 }
@@ -221,7 +221,7 @@ Judge。另外，不存在的 profile 不会改变任何东西，只会明确告
 2. `custom` —— 在 `routing.judge.models` 单独配置 Judge LLM 链，编辑方式与档位链完全相同。适合想让分类器比 Fast 档更便宜/更严格的场景。**不**做最便宜模型回落：专用链解析不到端点时**保持原档**，不会跑在你没选过的模型上。
 3. `decision` —— 使用**决策模型**：返回类型化答案 + 概率，不生成文本。pi ≥ 1.4.0 时判定走 pi 自己的 classifier 层：模型从 pi 的 classifier 目录里选（TypeSafe Jev、OpenAI `gpt-6-luna` Decisions、Cloudflare Clef、Perplexity Decider 等），Key 解析、请求归因、重试和计价都由 pi 负责——不用写 `models.json`，也不用核对 base URL。更旧的宿主，或自定义端点，由插件自己说 System One 协议（`api: "typesafe-decisions"`）；那条传输已**弃用**并会写日志。两种情况下，端点不可用都是逐级降级而不是卡住：**决策模型 → 你的 LLM 判定 → 关闭路由**（不切模型、不编排、只提示一次），失败绝不产生伪造判定。
 
-**模型 id：用 `jev-latest`。** Jev 每次响应都会回传实际解析到的版本（即使请求用的是别名，也返回 `"model": "jev-1.13.0"`），路由器发现版本变化就写日志——所以别名移动是**可见的**，不是静默的。固定版本（`jev-1.13.0`）用这份韧性换取逐位可复现，代价是厂商下架该 build 的那天直接失效。优先用别名，并盯日志。
+**模型 id：用 `jev-latest`。** Jev 每次响应都会回传实际解析到的版本（即使请求用的是别名，也返回 `"model": "jev-1.16.0"`），路由器发现版本变化就写日志——所以别名移动是**可见的**，不是静默的。固定版本（`jev-1.16.0`）用这份韧性换取逐位可复现，代价是厂商下架该 build 的那天直接失效。优先用别名，并盯日志。
 
 决策传输。**原生（默认）：** `registry.classify(model, { state: { prompt }, questions })`，一个 `choice`（`tier`：fast/smart，criteria 就是 rubric）加一个 `bool`（`orchestrate`）；pi 会把 `bool` 映射成 System One 的 `noul`、OpenAI Decisions 的 `predicate`。路由器读 `answers.tier.choice`，用 `answers.tier.probabilities[choice]` 作置信度，并把 `answers.orchestrate.probability >= 0.5` 作编排信号；`stopReason !== "stop"`、答案缺失或 `refusal` 都算 hold。**旧路径（已弃用）：** `POST {baseUrl}/v1/systemone`，请求体 `{model, state, questions:{tier:{type:"choice",…}, orchestrate:{type:"noul",…}}}`。决策模式没有 `reason`（模型不生成文本），仪表盘 "Last:" 行只显示档位 + 概率。
 
@@ -273,26 +273,26 @@ Judge。另外，不存在的 profile 不会改变任何东西，只会明确告
 ```text
 pi-shift-router v1.10.0 — routing ON (auto)
 
-Now: 🦾 deepseek-v4.1-flash
+Now: 🦾 deepseek-flash
   Context  ▓▓▓▓░░░░░░  42% · 84k / 200k
   Cache hit 71%  (14,300 of 20,100 prompt tokens from cache)
 Last: judge fast (conf 0.91) → · stay — "routine fix"
 
 Money · this session
-  saved   $2.742 of $3.210  (85%)  vs all-smart: opencode-go/deepseek-v4.1-flash
+  saved   $2.742 of $3.210  (85%)  vs all-smart: anthropic/claude-opus-5-6
   spent   $0.465  fast ▓░░░░░░░░░ 10% · smart ▓▓▓▓▓▓▓▓░░ 90%
   speed   42 tok/s (avg 38) · 1.2k tokens
 
 Chains (priority ↓ · price per Mtok in)
 🦾 Fast
-     1  deepseek/deepseek-v4.1-flash  $0.30/M ← live
+     1  deepseek/deepseek-flash  $0.30/M ← live
      2  zai/glm-5.3-flash  $0.15/M
 🧠 Smart
-     1  anthropic/claude-opus-5  $5.00/M ← live
+     1  anthropic/claude-opus-5-6  $4.00/M ← live
 
 Health
   profile 📋 none (using the configured chains)
-  judge 🧭 deepseek/deepseek-v4.1-flash · cooldowns: 0
+  judge 🧭 deepseek/deepseek-flash · cooldowns: 0
   recent turns  ●●●●●   ● smart · ● fast
   orchestration: 🪄 auto, idle · audit: —
 

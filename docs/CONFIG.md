@@ -1,6 +1,6 @@
 # Configuration & Tuning Reference
 
-> Applies to pi-shift-router v1.10.0 · Last reviewed 2026-12 · [简体中文](CONFIG.zh-CN.md)
+> Applies to pi-shift-router v1.10.0 · Last reviewed 2026-12-25 · [简体中文](CONFIG.zh-CN.md)
 >
 > The recommended way to configure is the TUI wizard (`/router config`) — you normally won't need to touch JSON. This page is for scripting, sharing config across machines, or pinning config to a project repo.
 
@@ -94,8 +94,8 @@ pi-shift-router.json
 {
   "enabled": true,
   "tiers": {
-    "fast": [{ "provider": "openai", "model": "gpt-5.6-luna" }],
-    "smart": [{ "provider": "openai", "model": "gpt-5.6-sol" }]
+    "fast": [{ "provider": "openai", "model": "gpt-6-luna" }],
+    "smart": [{ "provider": "openai", "model": "gpt-6.2-sol" }]
   }
 }
 ```
@@ -107,14 +107,14 @@ pi-shift-router.json
   "enabled": true,
   "tiers": {
     "fast": [
-      { "provider": "deepseek", "model": "deepseek-v4.1-flash", "priority": 1 },
-      { "provider": "z.ai", "model": "glm-5.3-flash", "priority": 2 },
-      { "provider": "xai", "model": "grok-4.5-fast", "priority": 3 }
+      { "provider": "deepseek", "model": "deepseek-flash", "priority": 1 },
+      { "provider": "zai", "model": "glm-5.3-flash", "priority": 2 },
+      { "provider": "openai", "model": "gpt-6-luna", "priority": 3 }
     ],
     "smart": [
-      { "provider": "anthropic", "model": "claude-opus-5", "priority": 1 },
-      { "provider": "openai", "model": "gpt-5.6-sol", "priority": 2 },
-      { "provider": "moonshotai", "model": "kimi-k3", "priority": 3 }
+      { "provider": "anthropic", "model": "claude-opus-5-6", "priority": 1 },
+      { "provider": "openai", "model": "gpt-6.2-sol", "priority": 2 },
+      { "provider": "google", "model": "gemini-4-carbon", "priority": 3 }
     ]
   }
 }
@@ -126,11 +126,11 @@ pi-shift-router.json
 {
   "profiles": {
     "review-heavy": {
-      "fast": [{ "provider": "anthropic", "model": "claude-haiku-4-5", "priority": 1 }],
-      "smart": [{ "provider": "anthropic", "model": "claude-opus-4-1", "priority": 1 }]
+      "fast": [{ "provider": "anthropic", "model": "claude-haiku-5-5", "priority": 1 }],
+      "smart": [{ "provider": "anthropic", "model": "claude-opus-5-6", "priority": 1 }]
     },
     "cheap-local": {
-      "fast": [{ "provider": "ollama", "model": "qwen3-coder", "priority": 1 }]
+      "fast": [{ "provider": "ollama", "model": "qwen3.8:27b", "priority": 1 }]
     }
   }
 }
@@ -240,7 +240,7 @@ Every knob is a trade-off. Pick by workload:
 2. `custom` — a dedicated Judge LLM chain in `routing.judge.models`, edited with the same chain editor as the tiers. Useful when you want a cheaper or stricter classifier than your Fast tier. **No** cheapest-model fallback: an unresolvable chain holds position instead of judging on a model you did not pick.
 3. `decision` — a **decision model** that returns typed answers with probabilities instead of text. On pi ≥ 1.4.0 the judgement runs through pi's own classifier layer: the model is picked from pi's classifier catalog (TypeSafe Jev, OpenAI `gpt-6-luna` Decisions, Cloudflare Clef, Perplexity Decider, …), and pi resolves the key, attributes the request, retries and prices the call — no `models.json` entry, no base URL. On older hosts, or for a custom endpoint, the router speaks the System One protocol itself (`api: "typesafe-decisions"`); that transport is **deprecated** and logs a notice. Either way, an unusable endpoint degrades instead of stalling: **decision model → your LLM judge → routing off** (no model switch, no orchestration, one notice), and a failure never produces a fabricated verdict.
 
-**Model id: use `jev-latest`.** Jev returns the resolved version in every response (`"model": "jev-1.13.0"` even when asked for the alias), and the router logs it when it changes, so an alias move is visible rather than silent. Pinning (`jev-1.13.0`) trades that resilience for byte-identical reproducibility — and fails hard on the day the vendor retires the build. Prefer the alias; watch the log.
+**Model id: use `jev-latest`.** Jev returns the resolved version in every response (`"model": "jev-1.16.0"` even when asked for the alias), and the router logs it when it changes, so an alias move is visible rather than silent. Pinning (`jev-1.16.0`) trades that resilience for byte-identical reproducibility — and fails hard on the day the vendor retires the build. Prefer the alias; watch the log.
 
 Decision transport. **Native (default):** `registry.classify(model, { state: { prompt }, questions })` with one `choice` (`tier`: fast/smart, criteria = the rubric) and one `bool` (`orchestrate`); pi maps `bool` to `noul` on System One and to `predicate` on OpenAI Decisions. The router reads `answers.tier.choice`, uses `answers.tier.probabilities[choice]` as the confidence, and thresholds `answers.orchestrate.probability >= 0.5`; `stopReason !== "stop"`, a missing answer or a `refusal` means hold. **Legacy (deprecated):** `POST {baseUrl}/v1/systemone` with `{model, state, questions:{tier:{type:"choice",…}, orchestrate:{type:"noul",…}}}`. There is no `reason` for decision mode (the model generates no prose), so the dashboard's "Last:" line shows the tier + probability only.
 
@@ -281,26 +281,26 @@ Upgrades (fast → smart) are never affected. Cross-family setups are untouched.
 ```text
 pi-shift-router v1.10.0 — routing ON (auto)
 
-Now: 🦾 deepseek-v4.1-flash
+Now: 🦾 deepseek-flash
   Context  ▓▓▓▓░░░░░░  42% · 84k / 200k
   Cache hit 71%  (14,300 of 20,100 prompt tokens from cache)
 Last: judge fast (conf 0.91) → · stay — "routine fix"
 
 Money · this session
-  saved   $2.742 of $3.210  (85%)  vs all-smart: opencode-go/deepseek-v4.1-flash
+  saved   $2.742 of $3.210  (85%)  vs all-smart: anthropic/claude-opus-5-6
   spent   $0.465  fast ▓░░░░░░░░░ 10% · smart ▓▓▓▓▓▓▓▓░░ 90%
   speed   42 tok/s (avg 38) · 1.2k tokens
 
 Chains (priority ↓ · price per Mtok in)
 🦾 Fast
-     1  deepseek/deepseek-v4.1-flash  $0.30/M ← live
+     1  deepseek/deepseek-flash  $0.30/M ← live
      2  zai/glm-5.3-flash  $0.15/M
 🧠 Smart
-     1  anthropic/claude-opus-5  $5.00/M ← live
+     1  anthropic/claude-opus-5-6  $4.00/M ← live
 
 Health
   profile 📋 none (using the configured chains)
-  judge 🧭 deepseek/deepseek-v4.1-flash · cooldowns: 0
+  judge 🧭 deepseek/deepseek-flash · cooldowns: 0
   recent turns  ●●●●●   ● smart · ● fast
   orchestration: 🪄 auto, idle · audit: —
 
